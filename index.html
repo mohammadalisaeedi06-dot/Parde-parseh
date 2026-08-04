@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+  <script>
+window.onerror = function (msg, src, line, col) {
+  document.documentElement.insertAdjacentHTML('afterbegin',
+    '<pre style="direction:ltr;color:#ff6b6b;background:#111;padding:12px;' +
+    'font:12px/1.5 monospace;white-space:pre-wrap;z-index:99999;position:relative">' +
+    msg + '\n@ line ' + line + ' col ' + col + '</pre>');
+};
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>پرده پارسه v2.1</title>
