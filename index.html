@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>پرده پارسه v2</title>
+<style>
+  :root{--bg:#0f1216;--card:#161b22;--line:#263041;--txt:#e6edf3;--muted:#8b98a5;--acc:#2f81f7;--ok:#2ea043;--warn:#d29922;--bad:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,system-ui;background:var(--bg);color:var(--txt);font-size:15px}
+  header{position:sticky;top:0;background:#0d1117;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:8px;z-index:10}
+  header b{font-size:17px}
+  .tag{font-size:11px;color:var(--muted)}
+  nav{display:flex;gap:6px;overflow:auto;padding:8px;background:#0d1117;border-bottom:1px solid var(--line);position:sticky;top:47px;z-index:9}
+  nav button{white-space:nowrap;background:var(--card);color:var(--txt);border:1px solid var(--line);padding:8px 12px;border-radius:10px;font-family:inherit}
+  nav button.on{background:var(--acc);border-color:var(--acc)}
+  main{padding:12px;max-width:820px;margin:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  h3{margin:0 0 10px}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  input,select,textarea{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-family:inherit;font-size:15px}
+  textarea{min-height:70px}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button.act{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-family:inherit;font-size:15px;width:100%;margin-top:8px}
+  button.gray{background:#21262d;border:1px solid var(--line);color:var(--txt)}
+  button.ok{background:var(--ok)} button.warn{background:var(--warn);color:#000} button.bad{background:var(--bad)}
+  .mini{font-size:12px;padding:8px 10px;width:auto;display:inline-block;margin:2px}
+  .win{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
+  .zone{border:1px solid var(--acc);border-radius:12px;padding:10px;margin:10px 0}
+  .tot{font-size:20px;font-weight:bold;color:var(--ok)}
+  .pill{display:inline-block;font-size:11px;background:#0d1117;border:1px solid var(--line);padding:3px 8px;border-radius:20px;margin:2px}
+  .barcode{font-family:monospace;font-size:12px;letter-spacing:1px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{border-bottom:1px solid var(--line);padding:7px;text-align:right}
+  .flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  pre{white-space:pre-wrap;background:#0d1117;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px;max-height:300px;overflow:auto}
+  .note{font-size:12px;color:var(--muted);line-height:1.7}
+  .st{font-size:11px;padding:2px 8px;border-radius:20px}
+  .s-pending{background:#3d2b06;color:var(--warn)} .s-cut{background:#0d2a4d;color:#6cb2ff}
+  .s-sewn{background:#2d234d;color:#b088ff} .s-ready{background:#0d3320;color:#5fd07f} .s-installed{background:#1a4020;color:#8effb0}
+</style>
+</head>
+<body>
+<header><b>پرده پارسه</b><span class="tag">v2 • دیتابیس IndexedDB</span></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+/* ============ لایه دیتابیس: IndexedDB خام، بدون وابستگی، آفلاین کامل ============ */
+const DB = (()=>{
+  let db;
+  const NAME='pardeParsehV2', VER=1;
+  const STORES=['orders','priceBank','customers','meta','media'];
+  function open(){return new Promise((res,rej)=>{
+    const r=indexedDB.open(NAME,VER);
+    r.onupgradeneeded=e=>{const d=e.target.result;
+      if(!d.objectStoreNames.contains('orders'))d.createObjectStore('orders',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('priceBank'))d.createObjectStore('priceBank',{keyPath:'code'});
+      if(!d.objectStoreNames.contains('customers'))d.createObjectStore('customers',{keyPath:'phone'});
+      if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'});
+      if(!d.objectStoreNames.contains('media'))d.createObjectStore('media',{keyPath:'id'});
+    };
+    r.onsuccess=e=>{db=e.target.result;res()};
+    r.onerror=e=>rej(e);
+  });}
+  const tx=(store,mode)=>db.transaction(store,mode).objectStore(store);
+  const put=(s,v)=>new Promise((res,rej)=>{const r=tx(s,'readwrite').put(v);r.onsuccess=()=>res(v);r.onerror=rej});
+  const del=(s,k)=>new Promise((res,rej)=>{const r=tx(s,'readwrite').delete(k);r.onsuccess=res;r.onerror=rej});
+  const get=(s,k)=>new Promise((res,rej)=>{const r=tx(s,'readonly').get(k);r.onsuccess=()=>res(r.result);r.onerror=rej});
+  const all=(s)=>new Promise((res,rej)=>{const r=tx(s,'readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=rej});
+  const clear=(s)=>new Promise((res,rej)=>{const r=tx(s,'readwrite').clear();r.onsuccess=res;r.onerror=rej});
+  return {open,put,del,get,all,clear,STORES};
+})();
+
+/* ============ مهاجرت خودکار از localStorage نسخه قبل ============ */
+async function migrate(){
+  const done=await DB.get('meta','migrated');
+  if(done&&done.v)return;
+  let moved={orders:0,bank:0,crm:0};
+  // بانک قیمت
+  try{const b=JSON.parse(localStorage.getItem('pricebank')||'[]');
+    for(const it of b){if(it&&it.code){await DB.put('priceBank',{code:String(it.code),cat:it.cat||'',name:it.name||'',price:+it.price||0});moved.bank++}}}catch(e){}
+  // سفارش‌ها
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k&&k.startsWith('order_')){try{const o=JSON.parse(localStorage.getItem(k));if(o&&o.id){await DB.put('orders',o);moved.orders++}}catch(e){}}}
+  // مشتری‌ها
+  try{const c=JSON.parse(localStorage.getItem('crm_customers')||'[]');
+    for(const it of c){if(it&&it.phone){await DB.put('customers',it);moved.crm++}}}catch(e){}
+  // شماره سفارش
+  const seq=parseInt(localStorage.getItem('orderSeq')||'0');
+  await DB.put('meta',{k:'orderSeq',v:seq});
+  await DB.put('meta',{k:'migrated',v:true,at:new Date().toISOString(),moved});
+  if(moved.orders+moved.bank+moved.crm>0)
+    setTimeout(()=>alert(`داده‌های نسخه قبل منتقل شد:\nسفارش‌ها: ${moved.orders}\nبانک قیمت: ${moved.bank}\nمشتری‌ها: ${moved.crm}`),400);
+}
+
+/* ============ ابزارها ============ */
+const $=id=>document.getElementById(id);
+const num=v=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isNaN(n)?0:n};
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' تومان';
+function roundEven(x){const i=Math.floor(x);const dec=(x-i)>0.0001;
+  if(!dec)return i%2===0?i:i+1; return i%2===0?i+2:i+1;}
+// میلادی -> جلالی (فقط سال برای کد سفارش)
+function jYear(){const d=new Date();const gy=d.getFullYear(),gm=d.getMonth()+1,gd=d.getDate();
+  const g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy=(gy<=1600)?0:979; let gy2=(gy<=1600)?gy-621:gy-1600;
+  let gy3=(gm>2)?gy2+1:gy2;
+  let days=365*gy2+Math.floor((gy3+3)/4)-Math.floor((gy3+99)/100)+Math.floor((gy3+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*Math.floor(days/12053); days%=12053; jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}
+  return jy;
+}
+async function nextOrderSeq(){let m=await DB.get('meta','orderSeq');let s=(m?m.v:0)+1;await DB.put('meta',{k:'orderSeq',v:s});return s;}
+async function bankLookup(code){if(!code)return null;return await DB.get('priceBank',String(code).trim())||null;}
+
+/* ============ روتر ============ */
+const TABS=[['new','سفارش جدید'],['archive','آرشیو'],['bank','بانک قیمت'],['personnel','ارسال به پرسنل'],['backup','پشتیبان'],['guide','راهنما']];
+let current='new', draftZones=[], editingOrder=null;
+function renderNav(){$('nav').innerHTML=TABS.map(t=>`<button class="${current===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');}
+function go(t){current=t;renderNav();render();}
+
+async function render(){
+  if(current==='new')return renderNew();
+  if(current==='archive')return renderArchive();
+  if(current==='bank')return renderBank();
+  if(current==='personnel')return renderPersonnel();
+  if(current==='backup')return renderBackup();
+  if(current==='guide')return renderGuide();
+}
+
+/* ============ سفارش جدید ============ */
+function renderNew(){
+  $('main').innerHTML=`
+  <div class="card">
+    <h3>مشخصات مشتری</h3>
+    <label>نام مشتری</label><input id="c-name">
+    <div class="row"><div><label>موبایل</label><input id="c-phone" inputmode="numeric"></div>
+    <div><label>تاریخ سفارش (شمسی)</label><input id="c-jo" placeholder="1405/05/14"></div></div>
+    <label>آدرس</label><input id="c-address">
+    <label>تاریخ تحویل (شمسی)</label><input id="c-jd" placeholder="1405/05/25">
+  </div>
+  <div class="card"><div class="flex" style="justify-content:space-between">
+    <h3 style="margin:0">فضاها و پنجره‌ها</h3>
+    <button class="mini act ok" onclick="addZone()">+ فضا</button></div>
+    <div id="zones"></div>
+  </div>
+  <div class="card">
+    <h3>جمع نهایی</h3>
+    <div class="tot" id="grand">0 تومان</div>
+    <button class="act" onclick="recalc()">محاسبه مجدد</button>
+    <button class="act ok" onclick="saveOrder()">ثبت و ذخیره سفارش</button>
+  </div>`;
+  if(editingOrder){ // پرکردن فرم در حالت ویرایش
+    $('c-name').value=editingOrder.name||'';$('c-phone').value=editingOrder.phone||'';
+    $('c-address').value=editingOrder.address||'';$('c-jo').value=editingOrder.jo||'';$('c-jd').value=editingOrder.jd||'';
+    draftZones=editingOrder.zones||[];
+  }
+  if(!$('c-jo').value)$('c-jo').value=jToday();
+  drawZones();
+}
+function jToday(){return jYear()+'/../..';}
+function addZone(){draftZones.push({name:'',windows:[]});drawZones();}
+function addWin(zi){draftZones[zi].windows.push(freshWin());drawZones();}
+function freshWin(){return {title:'',model:'ساده',width:0,widthType:'run',cutHeight:0,chin:0,torPrice:0,bandPrice:0,railPrice:0,hwManual:false,hwPrice:0,fabCode:'',fabName:'',ringColor:'',result:null};}
+function delZone(zi){draftZones.splice(zi,1);drawZones();}
+function delWin(zi,wi){draftZones[zi].windows.splice(wi,1);drawZones();}
+
+function drawZones(){
+  const el=$('zones');if(!el)return;
+  el.innerHTML=draftZones.map((z,zi)=>`
+    <div class="zone">
+      <div class="row"><input value="${z.name||''}" placeholder="نام فضا (سالن، خواب...)" oninput="draftZones[${zi}].name=this.value">
+      <button class="mini bad" style="flex:0 0 auto" onclick="delZone(${zi})">حذف فضا</button></div>
+      ${z.windows.map((w,wi)=>winHtml(zi,wi,w)).join('')}
+      <button class="mini act" onclick="addWin(${zi})">+ پنجره</button>
+    </div>`).join('') || '<div class="note">هنوز فضایی اضافه نشده. دکمه «+ فضا» را بزنید.</div>';
+}
+function winHtml(zi,wi,w){
+  return `<div class="win">
+    <div class="row"><input value="${w.title||''}" placeholder="عنوان پنجره" oninput="setW(${zi},${wi},'title',this.value)">
+    <button class="mini bad" style="flex:0 0 auto" onclick="delWin(${zi},${wi})">✕</button></div>
+    <div class="row">
+      <div><label>مدل</label>
+        <select onchange="setW(${zi},${wi},'model',this.value)">
+          ${['ساده','پلیسه','پانچ','مینیمال'].map(m=>`<option ${w.model===m?'selected':''}>${m}</option>`).join('')}
+        </select></div>
+      <div><label>نوع عرض</label>
+        <select onchange="setW(${zi},${wi},'widthType',this.value)">
+          <option value="run" ${w.widthType==='run'?'selected':''}>ریل نصب</option>
+          <option value="fit" ${w.widthType==='fit'?'selected':''}>تو رفتگی</option>
+          <option value="wall" ${w.widthType==='wall'?'selected':''}>دیوار</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div><label>عرض (سانتی‌متر)</label><input inputmode="numeric" value="${w.width||''}" oninput="setW(${zi},${wi},'width',this.value)"></div>
+      <div><label>ارتفاع برش (سانتی‌متر)</label><input inputmode="numeric" value="${w.cutHeight||''}" oninput="setW(${zi},${wi},'cutHeight',this.value)"></div>
+    </div>
+    <div class="row">
+      <div><label>ضریب چین (${w.model==='مینیمال'?'پیش‌فرض ۳':'پیش‌فرض ۲'})</label><input inputmode="numeric" value="${w.chin||''}" placeholder="${w.model==='مینیمال'?'3':'2'}" oninput="setW(${zi},${wi},'chin',this.value)"></div>
+      <div><label>کد پارچه (بانک قیمت)</label><input value="${w.fabCode||''}" oninput="setW(${zi},${wi},'fabCode',this.value)" onblur="lookupFab(${zi},${wi})"></div>
+    </div>
+    <div class="row">
+      <div><label>قیمت پارچه/متر</label><input inputmode="numeric" value="${w.torPrice||''}" oninput="setW(${zi},${wi},'torPrice',this.value)"></div>
+      <div><label>قیمت دوخت‌و‌نوار/متر</label><input inputmode="numeric" value="${w.bandPrice||''}" oninput="setW(${zi},${wi},'bandPrice',this.value)"></div>
+    </div>
+    <div class="row">
+      <div><label>قیمت ریل/متر</label><input inputmode="numeric" value="${w.railPrice||''}" oninput="setW(${zi},${wi},'railPrice',this.value)"></div>
+      <div><label>ادوات (خالی=خودکار)</label><input inputmode="numeric" value="${w.hwManual?w.hwPrice:''}" placeholder="خودکار" oninput="setHw(${zi},${wi},this.value)"></div>
+    </div>
+    ${w.result?`<div style="margin-top:8px">
+      <div class="pill">پارچه: ${w.result.fabM} متر</div>
+      <div class="pill">گیره: ${w.result.hooks}</div>
+      <div class="tot" style="font-size:16px">${fmt(w.result.subtotal)}</div>
+      <div class="note">پارچه ${fmt(w.result.fabricCost)} • دوخت ${fmt(w.result.sewCost)} • ریل ${fmt(w.result.railCost)} • ادوات ${fmt(w.result.hwCost)}</div>
+    </div>`:''}
+  </div>`;
+}
+function setW(zi,wi,k,v){draftZones[zi].windows[wi][k]=(['title','model','widthType','fabCode','fabName','ringColor'].includes(k))?v:num(v);}
+function setHw(zi,wi,v){const w=draftZones[zi].windows[wi];if(String(v).trim()===''){w.hwManual=false;w.hwPrice=0;}else{w.hwManual=true;w.hwPrice=num(v);}}
+async function lookupFab(zi,wi){const w=draftZones[zi].windows[wi];const hit=await bankLookup(w.fabCode);
+  if(hit){w.fabName=hit.name;if(!w.torPrice)w.torPrice=hit.price;drawZones();}}
+
+/* ---- فرمول‌ها: منطبق بر فایل شما ---- */
+function autoHardwareMinimal(runCm){if(runCm<=0)return 0;if(runCm<200)return 300000;if(runCm<=500)return 500000;return 700000;}
+function calcWin(w){
+  const eff=num(w.width); const railM=eff/100; const cutH=num(w.cutHeight)/100;
+  const isMin=w.model==='مینیمال';
+  const chin=num(w.chin)|| (isMin?3:2);
+  const torBase=railM*chin;
+  const fabricCost=torBase*num(w.torPrice);
+  const sewCost=torBase*num(w.bandPrice);
+  const railCost=railM*num(w.railPrice);
+  let hwCost = w.hwManual ? num(w.hwPrice) : (isMin?autoHardwareMinimal(eff): (num(w.railPrice)>0?0:0));
+  if(!isMin && !w.hwManual) hwCost=autoHardwareMinimal(eff); // تقریب ادوات خودکار برای همه مدل‌ها
+  const hooks=roundEven(eff/6);
+  const subtotal=fabricCost+sewCost+railCost+hwCost;
+  return {fabM:torBase.toFixed(2),hooks,fabricCost,sewCost,railCost,hwCost,subtotal,railM};
+}
+function recalc(){let g=0;draftZones.forEach(z=>z.windows.forEach(w=>{w.result=calcWin(w);g+=w.result.subtotal;}));
+  drawZones();if($('grand'))$('grand').textContent=fmt(g);return g;}
+
+/* ---- بارکد: SP01-WIN01-FAB1 ---- */
+function buildComponents(zones){
+  const comps=[];
+  zones.forEach((z,zi)=>{const zc='SP'+String(zi+1).padStart(2,'0');
+    z.windows.forEach((w,wi)=>{const wc='WIN'+String(wi+1).padStart(2,'0');let seq=0;
+      const push=(kind,code,name,qty,unit)=>{if(!name&&!code)return;seq++;
+        comps.push({componentId:`${zc}-${wc}-${code}${seq}`,zoneName:z.name||'',windowTitle:w.title||'',kind,code,name:name||'',quantity:qty||0,unit:unit||'عدد',status:'pending',scannedAt:null,installedAt:null});};
+      const r=w.result||calcWin(w);
+      push('fabric','FAB',w.fabName||w.fabCode||('پارچه '+w.model),r.fabM,'متر');
+      push('rail','RAIL','ریل/میله '+w.model,r.railM.toFixed(2),'متر');
+      push('clip','CLIP','گیره/حلقه',r.hooks,'عدد');
+      push('hardware','HW','ادوات و پایه',1,'ست');
+    });});
+  return comps;
+}
+
+async function saveOrder(){
+  const name=$('c-name').value.trim(); const phone=$('c-phone').value.trim();
+  if(!name){alert('نام مشتری را وارد کنید.');return;}
+  if(draftZones.length===0||draftZones.every(z=>z.windows.length===0)){alert('حداقل یک پنجره اضافه کنید.');return;}
+  const grand=recalc();
+  const comps=buildComponents(draftZones);
+  let orderId, id, savedAt=new Date().toISOString();
+  if(editingOrder){orderId=editingOrder.orderId;id=editingOrder.id;}
+  else{const seq=await nextOrderSeq();orderId='PP-'+jYear()+'-'+String(seq).padStart(4,'0');id='order_'+Date.now();}
+  const order={id,orderId,savedAt,name,phone,address:$('c-address').value.trim(),jo:$('c-jo').value.trim(),jd:$('c-jd').value.trim(),
+    grandTotal:grand,zones:JSON.parse(JSON.stringify(draftZones)),components:comps,workflow:editingOrder?editingOrder.workflow:'entry'};
+  await DB.put('orders',order);
+  if(phone){const ex=await DB.get('customers',phone);
+    await DB.put('customers',{phone,name,address:order.address,lastOrder:order.jo});}
+  editingOrder=null;draftZones=[];
+  alert('سفارش ثبت شد:\n'+orderId+'\nمبلغ: '+fmt(grand));
+  go('archive');
+}
+
+/* ============ آرشیو ============ */
+async function renderArchive(){
+  const orders=(await DB.all('orders')).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+  $('main').innerHTML=`<div class="card">
+    <input id="q" placeholder="جست‌وجو: نام، موبایل یا کد سفارش" oninput="filterArc()">
+    <div id="arc"></div></div>`;
+  window._orders=orders;drawArc(orders);
+}
+function filterArc(){const q=$('q').value.trim().toLowerCase();
+  drawArc(!q?window._orders:window._orders.filter(o=>(o.name+o.phone+o.orderId).toLowerCase().includes(q)));}
+function drawArc(list){
+  $('arc').innerHTML=list.length?list.map(o=>`
+    <div class="win">
+      <div class="flex" style="justify-content:space-between">
+        <b>${o.orderId}</b><span class="st s-${o.workflow||'pending'}">${wfLabel(o.workflow)}</span>
+      </div>
+      <div>${o.name} • ${o.phone||'-'}</div>
+      <div class="note">تاریخ: ${o.jo||'-'} • تحویل: ${o.jd||'-'} • ${o.components?.length||0} قطعه</div>
+      <div class="tot" style="font-size:16px">${fmt(o.grandTotal)}</div>
+      <div class="flex">
+        <button class="mini act" onclick="viewOrder('${o.id}')">مشاهده</button>
+        <button class="mini gray" onclick="editOrder('${o.id}')">ویرایش</button>
+        <button class="mini warn" onclick="advance('${o.id}')">مرحله بعد</button>
+        <button class="mini bad" onclick="delOrder('${o.id}')">حذف</button>
+      </div>
+    </div>`).join(''):'<div class="note">آرشیو خالی است.</div>';
+}
+const WF=['entry','cutting','sewing','ready','installed'];
+function wfLabel(w){return {entry:'ثبت شده',cutting:'برش',sewing:'دوخت',ready:'آماده',installed:'نصب شده'}[w||'entry'];}
+async function advance(id){const o=await DB.get('orders',id);const i=WF.indexOf(o.workflow||'entry');
+  o.workflow=WF[Math.min(i+1,WF.length-1)];await DB.put('orders',o);renderArchive();}
+async function delOrder(id){if(!confirm('این سفارش حذف شود؟'))return;await DB.del('orders',id);renderArchive();}
+async function editOrder(id){editingOrder=await DB.get('orders',id);go('new');}
+async function viewOrder(id){const o=await DB.get('orders',id);
+  $('main').innerHTML=`<div class="card"><button class="mini gray" onclick="go('archive')">← بازگشت</button>
+    <h3>${o.orderId}</h3><div>${o.name} • ${o.phone}</div><div class="note">${o.address||''}</div>
+    <div class="tot">${fmt(o.grandTotal)}</div>
+    <h3 style="margin-top:14px">قطعات و بارکد</h3>
+    <table><tr><th>کد قطعه</th><th>شرح</th><th>تعداد</th><th>وضعیت</th></tr>
+    ${o.components.map(c=>`<tr><td class="barcode">${c.componentId}</td><td>${c.name}<br><span class="note">${c.zoneName}/${c.windowTitle}</span></td><td>${c.quantity} ${c.unit}</td><td><span class="st s-pending">${c.status}</span></td></tr>`).join('')}
+    </table>
+    <button class="act" onclick='sharePersonnel(${JSON.stringify(o.id)})'>ارسال به پرسنل</button>
+    </div>`;
+}
+
+/* ============ بانک قیمت ============ */
+async function renderBank(){
+  const bank=await DB.all('priceBank');
+  $('main').innerHTML=`<div class="card"><h3>افزودن کالا</h3>
+    <div class="row"><div><label>دسته</label><select id="b-cat">
+      ${['تور/حریر','دکوری','سایه','یراق','هولدر','ریل','زبرا','کرکره'].map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><label>کد</label><input id="b-code"></div></div>
+    <label>نام</label><input id="b-name">
+    <label>قیمت (تومان)</label><input id="b-price" inputmode="numeric">
+    <button class="act ok" onclick="addBank()">ذخیره در بانک</button></div>
+    <div class="card"><h3>لیست (${bank.length})</h3>
+    <table><tr><th>کد</th><th>نام</th><th>دسته</th><th>قیمت</th><th></th></tr>
+    ${bank.map(b=>`<tr><td class="barcode">${b.code}</td><td>${b.name}</td><td>${b.cat}</td><td>${(b.price||0).toLocaleString()}</td><td><button class="mini bad" onclick="delBank('${b.code}')">✕</button></td></tr>`).join('')}
+    </table></div>`;
+}
+async function addBank(){const code=$('b-code').value.trim();if(!code){alert('کد لازم است.');return;}
+  await DB.put('priceBank',{code,cat:$('b-cat').value,name:$('b-name').value.trim(),price:num($('b-price').value)});renderBank();}
+async function delBank(code){await DB.del('priceBank',code);renderBank();}
+
+/* ============ ارسال به پرسنل ============ */
+async function renderPersonnel(){
+  const orders=(await DB.all('orders')).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+  $('main').innerHTML=`<div class="card"><h3>ارسال برگه به پرسنل</h3>
+    <p class="note">یک سفارش را انتخاب کنید، برگه مخصوص هر نقش ساخته می‌شود و مستقیم به واتساپ/تلگرام می‌رود یا کپی می‌شود.</p>
+    <label>سفارش</label><select id="p-order">${orders.map(o=>`<option value="${o.id}">${o.orderId} — ${o.name}</option>`).join('')}</select>
+    <label>نقش گیرنده</label><select id="p-role">
+      <option value="cutting">خیاط (برش و دوخت)</option>
+      <option value="hardware">تأمین (ریل و ادوات)</option>
+      <option value="install">نصاب (نصب و تحویل)</option>
+    </select>
+    <button class="act" onclick="genForm()">ساخت برگه</button>
+    <pre id="p-out"></pre>
+    <div class="flex"><button class="mini act ok" onclick="shareOut()">اشتراک (واتساپ/تلگرام)</button>
+    <button class="mini gray" onclick="copyOut()">کپی متن</button></div>
+  </div>`;
+}
+async function genForm(){const o=await DB.get('orders',$('p-order').value);const role=$('p-role').value;$('p-out').textContent=buildForm(o,role);}
+function buildForm(o,role){
+  const head=`🏷 پرده پارسه\nسفارش: ${o.orderId}\nمشتری: ${o.name} — ${o.phone||''}\nتحویل: ${o.jd||'-'}\n${'─'.repeat(22)}\n`;
+  const comps=o.components;
+  if(role==='cutting'){let s=head+'✂️ برگه برش و دوخت\n';
+    comps.filter(c=>['fabric','clip'].includes(c.kind)).forEach(c=>{s+=`\n[${c.componentId}]\n${c.zoneName}/${c.windowTitle}\n${c.name} — ${c.quantity} ${c.unit}\nوضعیت: ▢ برش  ▢ دوخت\n`;});return s;}
+  if(role==='hardware'){let s=head+'🔩 برگه ریل و ادوات\n';
+    comps.filter(c=>['rail','hardware'].includes(c.kind)).forEach(c=>{s+=`\n[${c.componentId}]\n${c.zoneName}/${c.windowTitle}\n${c.name} — ${c.quantity} ${c.unit}\nوضعیت: ▢ آماده\n`;});return s;}
+  let s=head+'🛠 برگه نصب و تحویل\n'+`آدرس: ${o.address||'-'}\n`;
+  comps.forEach(c=>{s+=`\n[${c.componentId}] ${c.name} (${c.quantity} ${c.unit})\n▢ نصب شد`;});
+  s+='\n\n▢ تحویل نهایی به مشتری';return s;
+}
+function shareOut(){const t=$('p-out').textContent;if(!t){alert('اول برگه را بسازید.');return;}
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else{copyOut();alert('اشتراک مستقیم پشتیبانی نشد؛ متن کپی شد، در واتساپ بچسبانید.');}}
+function copyOut(){const t=$('p-out').textContent;navigator.clipboard.writeText(t);alert('کپی شد.');}
+async function sharePersonnel(id){go('personnel');setTimeout(()=>{$('p-order').value=id;genForm();},200);}
+
+/* ============ پشتیبان‌گیری ============ */
+async function renderBackup(){
+  const c=await DB.all('orders'),b=await DB.all('priceBank');
+  $('main').innerHTML=`<div class="card"><h3>پشتیبان و بازیابی</h3>
+    <p class="note">همه داده‌ها (${c.length} سفارش، ${b.length} کالای بانک) در یک فایل. هفته‌ای یک‌بار بگیرید و در تلگرام Saved Messages نگه دارید.</p>
+    <button class="act ok" onclick="exportAll()">📥 دانلود فایل پشتیبان</button>
+    <label>بازیابی از فایل</label><input type="file" id="imp" accept=".json">
+    <button class="act warn" onclick="importAll()">♻️ بازیابی داده‌ها</button>
+  </div>`;
+}
+async function exportAll(){const data={};for(const s of DB.STORES)data[s]=await DB.all(s);
+  data._app='pardeParsehV2';data._at=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='parde-backup-'+Date.now()+'.json';a.click();}
+async function importAll(){const f=$('imp').files[0];if(!f){alert('فایل انتخاب کنید.');return;}
+  if(!confirm('داده‌های فعلی با فایل پشتیبان ادغام می‌شوند. ادامه؟'))return;
+  const txt=await f.text();const d=JSON.parse(txt);
+  for(const s of DB.STORES){if(Array.isArray(d[s]))for(const rec of d[s])await DB.put(s,rec);}
+  alert('بازیابی انجام شد.');go('archive');}
+
+/* ============ راهنما ============ */
+function renderGuide(){$('main').innerHTML=`<div class="card"><h3>راهنما</h3>
+  <p class="note">
+  • داده‌ها در دیتابیس داخلی گوشی (IndexedDB) ذخیره می‌شوند؛ برخلاف نسخه قبل، با پر شدن حافظه پاک نمی‌شوند و سقف ۵ مگ ندارند.<br>
+  • داده‌های نسخه قبلی به‌صورت خودکار در اولین اجرا منتقل شدند.<br>
+  • برای هر پنجره کد بارکد مثل <span class="barcode">SP01-WIN01-FAB1</span> ساخته می‌شود.<br>
+  • «ارسال به پرسنل» برای خیاط، تأمین و نصاب برگه جدا می‌سازد و به واتساپ می‌فرستد.<br>
+  • هفته‌ای یک‌بار از تب «پشتیبان» فایل بگیرید.<br>
+  • مرحله بعدیِ کار (همگام‌سازی بلادرنگ بین چند گوشی با سرور) در نسخه بعد اضافه می‌شود.
+  </p></div>`;}
+
+/* ============ راه‌اندازی ============ */
+(async function(){await DB.open();await migrate();renderNav();render();})();
+</script>
+</body>
+</html>
