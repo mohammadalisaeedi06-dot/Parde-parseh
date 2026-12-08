@@ -1065,6 +1065,25 @@ function prevStep(){
 function goSub(sub){currentSub=sub;all('.subnav button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));all('.subpage').forEach(p=>p.classList.remove('active'));$('sub-'+sub).classList.add('active')}
 
 
+function lookupBank(){
+  const code=$('fCode').value.trim();if(!code)return;
+  const product=productRecords().find(p=>String(p.code).trim().toLowerCase()===code.toLowerCase());
+  if(product){
+    $('fName').value=product.name||'';
+    $('fPrice').value=product.price?fmt(product.price):'';
+    const w=activeWin();w.fabric.productId=product.code;
+    updateFabric();renderProductPreview();
+    toast('محصول شناسایی شد؛ تصویر از بانک نمایش داده شد');return;
+  }
+  const legacy=readJSON(LS_BANK,[]).find(x=>String(x.code).trim()===code);
+  if(legacy){
+    $('fName').value=legacy.name||'';
+    $('fPrice').value=fmt(legacy.price||0);
+    updateFabric();toast('قیمت از بانک قبلی خوانده شد');return;
+  }
+  renderProductPreview();
+  toast('کدی در بانک پیدا نشد؛ نام و قیمت را دستی وارد کن یا محصول را ثبت کن');
+}
 function productRecords(){return readJSON(LS_PRODUCTS,[])}
 function generateProductCode(){
   const list=productRecords(),used=new Set(list.map(p=>String(p.code).toUpperCase()));
