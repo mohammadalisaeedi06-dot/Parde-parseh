@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
 :root{
   --navy:#132235;
@@ -657,6 +658,11 @@ let productImageDraft='';
 let editingProductCode='';
 let productScanStream=null;
 let productScanActive=false;
+const LS_PRODUCTS='pp_parseh_v3_products';
+let productImageDraft='';
+let editingProductCode='';
+let productScanStream=null;
+let productScanActive=false;
 
 const stepOrder=['customer','measure','choose','review'];
 const subOrder=['fabric','curtain','hardware'];
@@ -853,7 +859,7 @@ function fillWindow(){
   $('wRoom').value=w.room||'';$('wTitle').value=w.title||'';$('wMeasureMode').value=w.mode||'new';
   $('wFit').value=w.fit||'';$('wRun').value=w.run||'';$('wWall').value=w.wall||'';
   $('wHr').value=w.hr||'';$('wHm').value=w.hm||'';$('wHl').value=w.hl||'';$('wNotes').value=w.notes||'';
-  $('fCode').value=w.fabric.code||'';$('fName').value=w.fabric.name||'';$('fPrice').value=w.fabric.price?fmt(w.fabric.price):'';
+  $('fCode').value=w.fabric.code||'';$('fName').value=w.fabric.name||'';$('fPrice').value=w.fabric.price?fmt(w.fabric.price):'';renderProductPreview();
   $('liningType').value=w.fabric.liningType||'';$('liningPrice').value=w.fabric.liningPrice?fmt(w.fabric.liningPrice):'';$('liningName').value=w.fabric.liningName||'';
   $('curtainType').value=w.curtain.type||'مینیمال';$('chin').value=w.curtain.chin||'';$('sewPrice').value=w.curtain.sewPrice?fmt(w.curtain.sewPrice):'';
   $('decorMode').value=w.curtain.decorMode||'';$('decorPrice').value=w.curtain.decorPrice?fmt(w.curtain.decorPrice):'';$('decorQty').value=w.curtain.decorQty||'';$('curtainNotes').value=w.curtain.notes||'';
@@ -899,6 +905,9 @@ function updateWindow(){
 function updateFabric(){
   const w=activeWin();
   w.fabric.code=$('fCode').value.trim();w.fabric.name=$('fName').value.trim();w.fabric.price=num($('fPrice').value);
+  const selectedProduct=productRecords().find(p=>String(p.code)===w.fabric.code);
+  if(selectedProduct){w.fabric.productId=selectedProduct.code;w.fabric.image=selectedProduct.image||'';}
+  renderProductPreview();
   w.fabric.liningType=$('liningType').value;w.fabric.liningPrice=num($('liningPrice').value);w.fabric.liningName=$('liningName').value.trim();
   renderChooseTotals();persist();
 }
@@ -1053,11 +1062,135 @@ function prevStep(){
 }
 function goSub(sub){currentSub=sub;all('.subnav button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));all('.subpage').forEach(p=>p.classList.remove('active'));$('sub-'+sub).classList.add('active')}
 
-function lookupBank(){
-  const code=$('fCode').value.trim();if(!code)return;
-  const hit=readJSON(LS_BANK,[]).find(x=>String(x.code).trim()===code);
-  if(hit){$('fName').value=hit.name||'';$('fPrice').value=fmt(hit.price||0);updateFabric();toast('از بانک قیمت پر شد')}
+
+function productRecords(){return readJSON(LS_PRODUCTS,[])}
+function renderProductPreview(){
+  const w=activeWin(),p=productRecords().find(x=>String(x.code)===String(w.fabric.code||''));
+  const image=(p&&p.image)||w.fabric.image||'';
+  const thumb=$('productPreview')&&$('productPreview').querySelector('.product-thumb');
+  if(thumb)thumb.innerHTML=image?'<img alt="تصویر محصول" src="'+image+'">':'تصویر محصول';
+  if($('productPreviewName'))$('productPreviewName').textContent=(p&&p.name)||w.fabric.name||'هنوز محصولی انتخاب نشده';
+  if($('productPreviewCode'))$('productPreviewCode').textContent='کد محصول: '+(w.fabric.code||'—');
+  if($('productPreviewStatus'))$('productPreviewStatus').textContent=p?'تطبیق بانک: ثبت‌شده و یکتا':(w.fabric.code?'این کد در بانک نیست؛ ثبت دستی یا تعریف محصول لازم است':'برای تطبیق دقیق، تصویر محصول را در بانک ثبت کن.');
 }
+function openProductEditor(code){
+  const p=code?productRecords().find(x=>x.code===code):null;
+  editingProductCode=p?p.code:'';
+  productImageDraft=p?p.image||'':(activeWin().fabric.image||'');
+  $('productEditorTitle').textContent=p?'ویرایش محصول':'ثبت محصول در بانک';
+  $('pCode').value=p?p.code:$('fCode').value.trim();
+  $('pName').value=p?p.name:$('fName').value.trim();
+  $('pCategory').value=p?p.category||'پرده':(currentSub==='curtain'?'دکوری':currentSub==='hardware'?'لوازم':'پرده');
+  $('pPrice').value=p&&p.price?fmt(p.price):$('fPrice').value;
+  $('pImageFile').value='';
+  $('pImagePreview').innerHTML=productImageDraft?'<img src="'+productImageDraft+'" alt="پیش‌نمایش محصول">':'تصویر ثبت نشده';
+  $('productEditor').classList.add('show');
+}
+function closeProductEditor(){$('productEditor').classList.remove('show')}
+function loadProductImage(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){toast('فقط فایل تصویر پذیرفته می‌شود');return;}
+  const reader=new FileReader();
+  reader.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      productImageDraft=canvas.toDataURL('image/jpeg',.58);
+      $('pImagePreview').innerHTML='<img src="'+productImageDraft+'" alt="پیش‌نمایش محصول">';
+      toast('تصویر کوچک و فشرده شد');
+    };
+    img.onerror=function(){toast('خواندن تصویر ناموفق بود')};
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function saveProductRecord(){
+  const code=$('pCode').value.trim(),name=$('pName').value.trim();
+  if(!code||!name){toast('کد و نام محصول ضروری است');return;}
+  const list=productRecords();
+  const conflict=list.find(p=>String(p.code).toLowerCase()===code.toLowerCase()&&p.code!==editingProductCode);
+  if(conflict){toast('این کد قبلاً برای محصول دیگری ثبت شده؛ کد تکراری مجاز نیست');return;}
+  if(!productImageDraft){toast('برای جلوگیری از اشتباه، تصویر محصول را هم ثبت کن');return;}
+  const record={code:code,name:name,category:$('pCategory').value,price:num($('pPrice').value),image:productImageDraft,updatedAt:new Date().toISOString()};
+  const idx=list.findIndex(p=>p.code===editingProductCode);
+  if(idx>=0)list[idx]=record;else list.unshift(record);
+  try{saveJSON(LS_PRODUCTS,list)}catch(e){toast('فضای ذخیره مرورگر کافی نیست؛ تصویر کوچک‌تری انتخاب کن');return;}
+  $('fCode').value=code;$('fName').value=name;$('fPrice').value=record.price?fmt(record.price):'';
+  const w=activeWin();w.fabric.productId=code;w.fabric.image=record.image;
+  updateFabric();closeProductEditor();toast('محصول با کد یکتا در بانک ثبت شد');
+}
+function openProductBank(){
+  $('productBankSearch').value='';
+  renderProductBank();
+  openSheet('productBankSheet');
+}
+function renderProductBank(){
+  const q=($('productBankSearch')&&$('productBankSearch').value||'').trim().toLowerCase();
+  const box=$('productBankList');box.innerHTML='';
+  const list=productRecords().filter(p=>(p.code+' '+p.name+' '+p.category).toLowerCase().includes(q));
+  if(!list.length){const empty=document.createElement('p');empty.textContent='محصولی پیدا نشد.';box.appendChild(empty);return;}
+  list.forEach(function(p){
+    const row=document.createElement('div');row.className='product-bank-item';
+    const img=document.createElement('img');img.src=p.image||'';img.alt='تصویر محصول';
+    const meta=document.createElement('div');meta.className='meta';
+    const name=document.createElement('b');name.textContent=p.name;
+    const info=document.createElement('span');info.textContent=p.code+' · '+(p.category||'')+' · '+fmt(p.price||0)+' تومان';
+    const edit=document.createElement('button');edit.className='btn btn-soft btn-small';edit.textContent='ویرایش';
+    edit.onclick=function(){closeSheet('productBankSheet');openProductEditor(p.code)};
+    row.appendChild(img);meta.appendChild(name);meta.appendChild(info);row.appendChild(meta);row.appendChild(edit);box.appendChild(row);
+  });
+}
+function printCurrentProductLabel(){
+  const code=$('fCode').value.trim(),p=productRecords().find(x=>x.code===code);
+  if(!p){toast('ابتدا محصول را همراه تصویر در بانک ثبت کن');return;}
+  printProductLabel(p);
+}
+function printProductLabel(p){
+  if(typeof JsBarcode!=='function'){toast('کتابخانه بارکد بارگذاری نشده؛ اتصال اینترنت را بررسی کن');return;}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  try{JsBarcode(svg,p.code,{format:'CODE128',displayValue:false,margin:0,height:36,lineColor:'#111'});}catch(e){toast('کد محصول برای بارکد معتبر نیست');return;}
+  const w=window.open('','_blank');if(!w){toast('اجازه بازشدن پنجره چاپ را بده');return;}
+  const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>برچسب محصول</title><style>body{font-family:Tahoma;margin:0;padding:4mm}.label{width:70mm;min-height:32mm;border:1px solid #bbb;padding:2mm;display:grid;grid-template-columns:22mm 1fr;gap:2mm;align-items:center;break-inside:avoid}.photo{width:22mm;height:26mm;object-fit:cover}.name{font-size:10pt;font-weight:bold}.code{font:8pt monospace;direction:ltr;text-align:right;margin-top:2mm}.barcode{width:100%;height:13mm;display:block;margin-top:1mm}@page{size:auto;margin:3mm}</style><div class="label"><img class="photo" src="'+p.image+'"><div><div class="name">'+esc(p.name)+'</div><div class="code">'+esc(p.code)+'</div>'+svg.outerHTML.replace('<svg','<svg class="barcode"')+'</div></div><script>window.onload=function(){setTimeout(function(){window.print()},250)};<\/script></html>';
+  w.document.open();w.document.write(html);w.document.close();
+}
+async function startProductScanner(){
+  if(!('BarcodeDetector' in window)){toast('این مرورگر اسکن بارکد را پشتیبانی نمی‌کند؛ کد را دستی وارد کن یا Chrome اندروید را امتحان کن');return;}
+  let detector;
+  try{detector=new BarcodeDetector({formats:['code_128','ean_13','ean_8','upc_a','upc_e','qr_code']});}
+  catch(e){toast('فرمت اسکن در این مرورگر در دسترس نیست');return;}
+  $('productScanner').classList.add('show');$('scannerHint').textContent='در حال راه‌اندازی دوربین…';
+  try{
+    productScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const video=$('scannerVideo');video.srcObject=productScanStream;await video.play();
+    $('scannerHint').textContent='بارکد را مقابل دوربین نگه دار.';
+    productScanActive=true;
+    const scan=async function(){
+      if(!productScanActive)return;
+      try{
+        const hits=await detector.detect(video);
+        if(hits.length&&hits[0].rawValue){
+          $('fCode').value=hits[0].rawValue;stopProductScanner();lookupBank();return;
+        }
+      }catch(e){}
+      if(productScanActive)requestAnimationFrame(scan);
+    };
+    requestAnimationFrame(scan);
+  }catch(e){
+    stopProductScanner();
+    toast('دسترسی دوربین ممکن نشد؛ مجوز دوربین و اتصال امن مرورگر را بررسی کن');
+  }
+}
+function stopProductScanner(){
+  productScanActive=false;
+  if(productScanStream){productScanStream.getTracks().forEach(t=>t.stop());productScanStream=null;}
+  const video=$('scannerVideo');if(video)video.srcObject=null;
+  $('productScanner').classList.remove('show');
+}
+
 
 /* ---------- SAVE / ARCHIVE ---------- */
 function saveOrder(){
