@@ -1392,7 +1392,7 @@ function newOrder(){
   if(!confirm('سفارش جدید شروع شود؟ پیش‌نویس فعلی ذخیره می‌شود.'+warning))return;
   persist();
   draft=defaultDraft();saveJSON(LS_DRAFT,draft);
-  fillAll();goStep('customer');toast('سفارش جدید · کد '+draft.id);
+  fillAll();goStep('customer',true);toast('سفارش جدید · کد '+draft.id);
 }
 function openSheet(id){$(id).classList.add('show')}
 function closeSheet(id){$(id).classList.remove('show')}
