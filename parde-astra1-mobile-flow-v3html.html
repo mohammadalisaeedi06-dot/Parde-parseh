@@ -52,7 +52,7 @@ button{cursor:pointer}
   max-width:1480px;
   margin:0 auto;
   display:grid;
-  grid-template-rows:auto auto minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) auto;
   background:
     radial-gradient(circle at 100% -10%,rgba(201,154,46,.18),transparent 26rem),
     var(--cream);
@@ -106,7 +106,13 @@ button{cursor:pointer}
 }
 .step-btn.active{background:#efe3ca;color:var(--navy);box-shadow:inset 0 0 0 1px rgba(201,154,46,.22)}
 .step-btn.active span.n{background:var(--navy);color:white}
-.step-btn.done span.n{background:var(--ok);color:white}
+.step-btn.is-invalid{background:var(--dangerbg);color:var(--danger);box-shadow:inset 0 0 0 1px var(--reqborder)}
+.step-btn.is-invalid span.n{background:var(--danger);color:#fff}
+.step-btn.is-valid{background:var(--okbg);color:var(--ok);box-shadow:inset 0 0 0 1px var(--okborder)}
+.step-btn.is-valid span.n{background:var(--ok);color:#fff}
+.step-btn.active.is-invalid{background:var(--dangerbg);color:var(--danger)}
+.step-btn.active.is-valid{background:var(--okbg);color:var(--ok)}
+
 .stage{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
 .page{display:none;min-height:0;overflow:auto;padding:10px;scroll-behavior:smooth}
 .page.active{display:block}
@@ -139,8 +145,8 @@ input,select,textarea{
 }
 textarea{resize:none;min-height:70px;line-height:1.8}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,154,46,.13)}
-input.req.is-empty,select.req.is-empty,textarea.req.is-empty{background:var(--reqfield);border-color:var(--reqborder)}
-input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);border-color:var(--okborder)}
+.is-empty{background:var(--reqfield)!important;border-color:var(--reqborder)!important}
+.is-ok{background:var(--okfield)!important;border-color:var(--okborder)!important}
 .compact-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .check{
   min-height:42px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;
@@ -172,7 +178,25 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
   padding:8px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;
 }
 .window-tab.active{background:var(--navy);border-color:var(--navy);color:white}
-.measure-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.window-tab.is-invalid{background:var(--dangerbg);border-color:var(--reqborder);color:var(--danger)}
+.window-tab.is-valid{background:var(--okbg);border-color:var(--okborder);color:var(--ok)}
+.window-tab.active.is-invalid{background:#f9dfdc;border-color:var(--danger);color:#8f2f25}
+.window-tab.active.is-valid{background:#d9f0e2;border-color:var(--ok);color:#185b3b}
+.window-toolbar{display:flex;align-items:center;gap:7px;direction:ltr;margin:0 0 10px;min-width:0}
+.window-toolbar .window-tabs{flex:1;min-width:0;margin:0;padding:2px 0;direction:rtl;justify-content:flex-start}
+.add-window-btn{border-radius:999px;min-width:92px;flex:0 0 auto}
+.delete-window-btn{width:32px;height:32px;min-height:32px;flex:0 0 32px;padding:0;border-radius:50%;font-size:14px;opacity:.78}
+.delete-window-btn:disabled{opacity:.25;cursor:not-allowed}
+.phone-add-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;font-size:21px;line-height:1;vertical-align:middle}
+.confirm-backdrop{position:fixed;inset:0;z-index:90;background:rgba(11,18,28,.62);display:none;align-items:center;justify-content:center;padding:18px}
+.confirm-backdrop.show{display:flex}
+.confirm-dialog{width:min(420px,100%);background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.3);padding:18px}
+.confirm-dialog h3{margin:0 0 8px;color:var(--danger);font-size:15px;line-height:1.8}
+.confirm-dialog p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.confirm-actions .btn{min-width:88px}
+
+.measure-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .stat{border:1px solid var(--line);background:#fffdf8;border-radius:17px;padding:10px;min-height:72px}
 .stat b{display:block;color:var(--navy);font-size:18px;font-weight:900;line-height:1.3}
 .stat span{display:block;color:var(--muted);font-size:10.5px;font-weight:800;margin-top:3px}
@@ -229,16 +253,20 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .desktop-side{display:none}
 @media (min-width:900px){
-  .app{padding:14px;gap:12px;grid-template-columns:1fr 340px;grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(circle at 100% -10%,rgba(201,154,46,.18),transparent 32rem),var(--cream)}
-  .top,.stepper,.bottom-bar{grid-column:1/-1;border-radius:24px}
+  .app{padding:14px;gap:12px;grid-template-columns:1fr 340px;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(circle at 100% -10%,rgba(201,154,46,.18),transparent 32rem),var(--cream)}
+  .stepper,.bottom-bar{grid-column:1/-1;border-radius:18px}
   .stage{grid-column:1/2;min-height:0}
   .page{padding:0}
-  .desktop-side{grid-column:2/3;grid-row:3/4;display:block;min-height:0;overflow:auto}
+  .desktop-side{grid-column:2/3;grid-row:2/3;display:block;min-height:0;overflow:auto}
   .page-inner{max-width:none}
   .card{padding:16px}
   .brand span{max-width:none}
   .form-grid{grid-template-columns:repeat(3,1fr)}
   .field.full{grid-column:1/-1}
+}
+@media (max-width:899px){
+  body.keyboard-open .bottom-bar{display:none}
+  body.keyboard-open .app{grid-template-rows:auto minmax(0,1fr)}
 }
 @media (max-width:390px){
   .form-grid{gap:7px}
@@ -250,20 +278,6 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
 </head>
 <body>
 <div class="app">
-  <header class="top">
-    <div class="brand">
-      <div class="logo">پ</div>
-      <div>
-        <b>پرده پارسه</b>
-        <span>ثبت سریع سفارش، کد و QR یکتا</span>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-white btn-small" onclick="openOrders()">آرشیو</button>
-      <button class="btn btn-primary btn-small" onclick="newOrder()">جدید</button>
-    </div>
-  </header>
-
   <nav class="stepper">
     <button class="step-btn active" data-step="customer" onclick="goStep('customer')"><span class="n">۱</span>مشتری</button>
     <button class="step-btn" data-step="measure" onclick="goStep('measure')"><span class="n">۲</span>اندازه</button>
@@ -289,11 +303,13 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
             <div class="field">
               <label>نحوه آشنایی</label>
               <select id="cSource" onchange="updateCustomer()">
-                <option value="">نامشخص</option>
-                <option value="معرفی">معرفی مشتری قبلی</option>
-                <option value="مغازه">مراجعه حضوری</option>
+                <option value="">انتخاب کنید</option>
+                <option value="معرفی مشتری قبلی">معرفی مشتری قبلی</option>
+                <option value="مشتری قدیمی">مشتری قدیمی</option>
+                <option value="گذری">گذری</option>
                 <option value="اینستاگرام">اینستاگرام</option>
-                <option value="تابلو">تابلو/محل</option>
+                <option value="دیوار">دیوار</option>
+                <option value="تابلو و تبلیغ">تابلو و تبلیغ</option>
                 <option value="سایر">سایر</option>
               </select>
             </div>
@@ -309,7 +325,7 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
             <div class="field full">
               <label>تلفن‌ها <span class="star">*</span></label>
               <div id="phoneList"></div>
-              <button class="btn btn-soft btn-small" onclick="addPhone()">+ افزودن تلفن دوم</button>
+              <button class="btn btn-soft phone-add-btn" onclick="addPhone()" aria-label="افزودن تلفن دوم" title="افزودن تلفن دوم">+</button>
             </div>
 
             <div class="field full">
@@ -351,14 +367,6 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <div><h2>مدیریت فضا و پنجره</h2><p>فضاها و پنجره‌های این سفارش را اینجا بساز؛ اندازه و متریال در مراحل بعد وارد می‌شود.</p></div>
-            <button class="btn btn-soft btn-small" onclick="addRoomPrompt()">+ فضا</button>
-          </div>
-          <div id="roomManager"></div>
-        </div>
-
         <div class="card amount-card">
           <div class="card-head"><div><h2>وضعیت فعلی سفارش</h2><p>بعد از ثبت پنجره‌ها و قیمت‌ها، مبلغ اینجا به‌روز می‌شود.</p></div></div>
           <div class="big-money money" id="customerRemain">۰ تومان</div>
@@ -370,11 +378,11 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
     <section class="page" id="page-measure">
       <div class="page-inner">
         <div class="card">
-          <div class="card-head">
-            <div><h2>اندازه‌گیری پنجره</h2><p>هر بار فقط یک پنجره. پنجره‌های دیگر از نوار بالا انتخاب می‌شوند.</p></div>
-            <button class="btn btn-soft btn-small" onclick="addWindow()">+ پنجره</button>
+          <div class="window-toolbar">
+            <button class="btn btn-primary btn-small add-window-btn" onclick="addWindow()">+ پنجره</button>
+            <div class="window-tabs" id="windowTabs" aria-label="انتخاب پنجره"></div>
+            <button class="btn btn-danger btn-small delete-window-btn" id="deleteWindowBtn" onclick="requestRemoveActiveWindow()" aria-label="حذف پنجره" title="حذف پنجره">×</button>
           </div>
-          <div class="window-tabs" id="windowTabs"></div>
           <div class="form-grid">
             <div class="field"><label>نام فضا</label><input id="wRoom" placeholder="سالن" oninput="updateWindow()"></div>
             <div class="field"><label>نام پنجره</label><input id="wTitle" placeholder="سالن ۱" oninput="updateWindow()"></div>
@@ -403,7 +411,6 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
           <div class="measure-summary">
             <div class="stat"><b id="sWidth">۰</b><span>عرض اجرا</span></div>
             <div class="stat"><b id="sHeight">۰</b><span>ارتفاع اجرا</span></div>
-            <div class="stat"><b id="sArea">۰</b><span>مساحت تقریبی</span></div>
           </div>
         </div>
       </div>
@@ -621,6 +628,16 @@ input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);bo
   </div>
 </div>
 
+<div class="confirm-backdrop" id="deleteWindowDialog" role="dialog" aria-modal="true" aria-labelledby="deleteWindowHeading">
+  <div class="confirm-dialog">
+    <h3 id="deleteWindowHeading">برای حذف این پنجره مطمئن هستید؟</h3>
+    <p id="deleteWindowMessage">با تأیید، اطلاعات اندازه‌گیری و انتخاب‌های این پنجره از سفارش حذف می‌شود.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-white" onclick="cancelRemoveWindow()">انصراف</button>
+      <button class="btn btn-danger" onclick="confirmRemoveWindow()">حذف پنجره</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -638,12 +655,12 @@ const statusLabels={lead:'سرنخ',measured:'اندازه‌گیری',quoted:'�
 
 function $(id){return document.getElementById(id)}
 function all(sel){return Array.from(document.querySelectorAll(sel))}
-function num(v){return Number(String(v==null?'':v).replace(/,/g,'').replace(/[^\d.]/g,''))||0}
+function num(v){return Number(normalDigits(String(v==null?'':v)).replace(/,/g,'').replace(/[^\d.]/g,''))||0}
 function fmt(n){return (Math.round(Number(n)||0)).toLocaleString('en-US')}
 function saveJSON(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function readJSON(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
-function moneyInput(el){const v=String(el.value||'').replace(/,/g,'').replace(/[^\d]/g,'');el.value=v?Number(v).toLocaleString('en-US'):''}
+function moneyInput(el){const v=normalDigits(String(el.value||'')).replace(/,/g,'').replace(/[^\d]/g,'');el.value=v?Number(v).toLocaleString('en-US'):''}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function todayFa(){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/[\u200e\u200f]/g,'')}catch(e){return ''}}
 
@@ -676,7 +693,7 @@ function qrInto(el,text,size){
 
 /* ---------- MODELS (no default numbers) ---------- */
 function defaultWindow(i){
-  return {id:uid(),room:'',title:'پنجره '+i,mode:'new',fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
+  return {id:uid(),room:'سالن',title:'سالن '+i,mode:'new',fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
     fabric:{code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''},
     curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',notes:''},
     hardware:{railType:'',railPrice:'',hardwarePrice:'',clipCount:'',railPiece:'یک‌تکه',notes:''},
@@ -893,7 +910,6 @@ function renderMeasurement(){
   const d=calcDims(activeWin());
   $('sWidth').textContent=d.eff?d.eff.toFixed(0):'۰';
   $('sHeight').textContent=d.h?d.h.toFixed(1):'۰';
-  $('sArea').textContent=d.area?d.area.toFixed(2):'۰';
   $('heightHint').textContent=d.hint;
 }
 function renderChooseTotals(){
@@ -904,10 +920,24 @@ function renderChooseTotals(){
   $('railCost').textContent=fmt(t.railCost);$('hardwareCost').textContent=fmt(t.hardwareCost);
   renderTotals();
 }
+function escapeHTML(value){
+  return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 function renderWindowTabs(){
-  $('windowTabs').innerHTML=draft.windows.map((w,i)=>`<button class="window-tab ${i===draft.active?'active':''}" onclick="selectWindow(${i})">${w.title||('پنجره '+(i+1))}</button>`).join('');
+  const tabs=$('windowTabs');
+  if(!tabs)return;
+  tabs.innerHTML=draft.windows.map((w,i)=>{
+    const complete=windowMissingList(w).length===0;
+    const status=complete?'is-valid':'is-invalid';
+    const title=escapeHTML(w.title||('پنجره '+(i+1)));
+    return `<button type="button" class="window-tab ${status} ${i===draft.active?'active':''}" onclick="selectWindow(${i})" aria-label="${title} - ${complete?'تکمیل شده':'ناقص'}">${title}</button>`;
+  }).join('');
+  const remove=$('deleteWindowBtn');
+  if(remove)remove.disabled=draft.windows.length<=1;
 }
 function renderRoomManager(){
+  const roomManager=$('roomManager');
+  if(!roomManager)return;
   const rooms={};
   draft.windows.forEach((w,i)=>{const r=w.room||'بدون فضا';(rooms[r]=rooms[r]||[]).push({w,i})});
   const names=Object.keys(rooms);
@@ -929,8 +959,37 @@ function addWindowToRoom(roomName){
   fillWindow();renderWindowTabs();renderRoomManager();persist();toast('پنجره در '+roomName+' اضافه شد');
 }
 function selectWindow(i){draft.active=i;fillWindow();renderWindowTabs();renderRoomManager();persist()}
-function addWindow(){const w=defaultWindow(draft.windows.length+1);w.room=activeWin().room||'';draft.windows.push(w);draft.active=draft.windows.length-1;fillWindow();renderWindowTabs();renderRoomManager();persist();toast('پنجره جدید اضافه شد')}
-function removeActiveWindow(){if(draft.windows.length<=1){toast('حداقل یک پنجره باید بماند');return}if(!confirm('پنجره فعال حذف شود؟'))return;draft.windows.splice(draft.active,1);draft.active=Math.max(0,draft.active-1);fillWindow();renderWindowTabs();renderRoomManager();persist()}
+function addWindow(){
+  const room=activeWin().room||'سالن';
+  const nextNumber=draft.windows.filter(x=>(x.room||'سالن')===room).length+1;
+  const w=defaultWindow(draft.windows.length+1);
+  w.room=room;w.title=room+' '+nextNumber;
+  draft.windows.push(w);draft.active=draft.windows.length-1;
+  fillWindow();renderWindowTabs();renderRoomManager();persist();goStep('measure');toast('پنجره جدید اضافه شد');
+}
+let pendingDeleteWindowId=null;
+function requestRemoveActiveWindow(){
+  if(draft.windows.length<=1){toast('حداقل یک پنجره باید باقی بماند');return}
+  pendingDeleteWindowId=activeWin().id;
+  $('deleteWindowMessage').textContent='پنجره «'+(activeWin().title||'بدون عنوان')+'» و اطلاعات اندازه‌گیری و انتخاب‌های آن حذف می‌شود. این عمل قابل بازگشت نیست.';
+  $('deleteWindowDialog').classList.add('show');
+}
+function cancelRemoveWindow(){
+  pendingDeleteWindowId=null;
+  $('deleteWindowDialog').classList.remove('show');
+}
+function confirmRemoveWindow(){
+  if(!pendingDeleteWindowId){cancelRemoveWindow();return}
+  const index=draft.windows.findIndex(w=>w.id===pendingDeleteWindowId);
+  if(index<0){cancelRemoveWindow();return}
+  if(draft.windows.length<=1){cancelRemoveWindow();toast('حداقل یک پنجره باید باقی بماند');return}
+  draft.windows.splice(index,1);
+  draft.active=Math.min(Math.max(0,index-1),draft.windows.length-1);
+  pendingDeleteWindowId=null;
+  $('deleteWindowDialog').classList.remove('show');
+  fillWindow();renderWindowTabs();renderRoomManager();persist();
+  toast('پنجره حذف شد');
+}
 function setMount(v,save){const w=activeWin();w.mount=v;$('mountWall').classList.toggle('active',v==='دیوار');$('mountCeil').classList.toggle('active',v==='سقف');if(save!==false)updateHardware()}
 
 function renderReview(){
@@ -961,13 +1020,14 @@ function renderTotals(){
 /* ---------- NAV ---------- */
 function goStep(step){
   currentStep=step;
-  all('.step-btn').forEach(b=>{b.classList.toggle('active',b.dataset.step===step);b.classList.toggle('done',stepOrder.indexOf(b.dataset.step)<stepOrder.indexOf(step))});
+  all('.step-btn').forEach(b=>b.classList.toggle('active',b.dataset.step===step));
   all('.page').forEach(p=>p.classList.remove('active'));
   $('page-'+step).classList.add('active');
   $('prevBtn').disabled=stepOrder.indexOf(step)===0;
   $('nextBtn').textContent=step==='review'?'ذخیره':'ادامه';
   $('bottomLabel').textContent=step==='choose'?'جمع سفارش':'مانده';
-  if(step==='review') renderReview();
+  if(step==='review')renderReview();
+  validateAll();
   document.querySelector('.stage').scrollTop=0;
 }
 function nextStep(){
@@ -990,7 +1050,13 @@ function lookupBank(){
 /* ---------- SAVE / ARCHIVE ---------- */
 function saveOrder(){
   const miss=missingList();
-  if(miss.length){toast('تکمیل لازم: '+miss[0]);goStep(miss[0].includes('مشتری')||miss[0].includes('تلفن')||miss[0].includes('آدرس')||miss[0].includes('تاریخ')?'customer':'choose');return}
+  if(miss.length){
+    toast('تکمیل لازم: '+miss[0]);
+    const target=stepForMissing(miss[0]);
+    goStep(target);
+    if(target==='choose')goSub(subForMissing(miss[0]));
+    return;
+  }
   updateCustomer();updateWindow();updateFabric();updateCurtain();updateHardware();updateInstall();updateFinance();
   const orders=readJSON(LS_ORDERS,[]);
   // guarantee unique id against archive (except when editing same id)
@@ -1200,64 +1266,117 @@ function validDateValue(value){
   return /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(v);
 }
 
-function validateAll(){
-  const textRules={
-    cName:v=>v.trim().length>=2,
-    cAddress:v=>v.trim().length>=5,
-    cOrderDate:v=>validDateValue(v),
-    wRun:v=>num(v)>0,
-    fPrice:v=>num(v)>0,
-    chin:v=>num(v)>0,
-    sewPrice:v=>num(v)>0,
-    railPrice:v=>num(v)>0
-  };
-
-  all('.req').forEach(el=>{
-    const rule=textRules[el.id];
-    const ok=rule?rule(el.value):String(el.value||'').trim()!=='';
-    markField(el,ok);
-  });
-
-  const phoneInputs=all('#phoneList input');
-  phoneInputs.forEach((el,i)=>{
-    const value=el.value.trim();
-    const ok=i===0?validPhone(value):(!value||validPhone(value));
-    if(i===0||value)markField(el,ok);
-    else{
-      el.classList.remove('is-empty');
-      el.classList.remove('is-ok');
-    }
-  });
-
-  renderValidList();
-}
-
-function missingList(){
+function customerMissingList(){
   const missing=[];
-
   if(String(draft.customer.name||'').trim().length<2)missing.push('نام مشتری');
   if(!validPhone((draft.customer.phones||[])[0]))missing.push('تلفن اصلی معتبر');
   if(String(draft.customer.address||'').trim().length<5)missing.push('آدرس محل نصب');
   if(!validDateValue(draft.customer.orderDate))missing.push('تاریخ ثبت');
-
   (draft.customer.phones||[]).slice(1).forEach((phone,i)=>{
-    if(phone&&!validPhone(phone))missing.push('تلفن '+(i+2)+' معتبر');
+    if(String(phone||'').trim()&&!validPhone(phone))missing.push('تلفن '+(i+2)+' معتبر');
   });
-
-  draft.windows.forEach((w,i)=>{
-    const label=w.title||('پنجره '+(i+1));
-    if(!num(w.run))missing.push('عرض اجرای '+label);
-    if(!num(w.fabric.price))missing.push('قیمت پارچه '+label);
-
-    if(w.curtain.type!=='زبرا'&&w.curtain.type!=='کرکره'){
-      if(!num(w.curtain.chin))missing.push('ضریب چین '+label);
-      if(!num(w.curtain.sewPrice))missing.push('قیمت دوخت '+label);
-    }
-
-    if(!num(w.hardware.railPrice))missing.push('قیمت ریل '+label);
-  });
-
   return missing;
+}
+function windowMeasureMissingList(w){
+  const missing=[];
+  const label=w.title||'پنجره';
+  if(!num(w.run))missing.push('عرض اجرا '+label);
+  if(![w.hr,w.hm,w.hl].some(v=>num(v)>0))missing.push('ارتفاع '+label);
+  return missing;
+}
+function windowChoiceMissingList(w){
+  const missing=[];
+  const label=w.title||'پنجره';
+  const isArea=w.curtain.type==='زبرا'||w.curtain.type==='کرکره';
+  if(!num(w.fabric.price))missing.push('قیمت پارچه '+label);
+  if(!isArea){
+    if(!num(w.curtain.chin))missing.push('ضریب چین '+label);
+    if(!num(w.curtain.sewPrice))missing.push('قیمت دوخت '+label);
+  }
+  if(w.fabric.liningType&&!num(w.fabric.liningPrice))missing.push('قیمت آستری '+label);
+  if(w.curtain.decorMode){
+    if(!num(w.curtain.decorPrice))missing.push('قیمت دکوری '+label);
+    if(!num(w.curtain.decorQty))missing.push('تعداد پنل دکوری '+label);
+  }
+  if(!num(w.hardware.railPrice))missing.push('قیمت ریل '+label);
+  return missing;
+}
+function windowMissingList(w){
+  return [...windowMeasureMissingList(w),...windowChoiceMissingList(w)];
+}
+function missingList(){
+  const missing=customerMissingList();
+  draft.windows.forEach(w=>missing.push(...windowMissingList(w)));
+  return missing;
+}
+function stepForMissing(label){
+  if(['مشتری','تلفن','آدرس','تاریخ'].some(k=>label.includes(k)))return 'customer';
+  if(label.includes('عرض')||label.includes('ارتفاع'))return 'measure';
+  return 'choose';
+}
+function subForMissing(label){
+  if(label.includes('پارچه')||label.includes('آستری'))return 'fabric';
+  if(label.includes('چین')||label.includes('دوخت')||label.includes('دکوری'))return 'curtain';
+  return 'hardware';
+}
+function setOptionalFieldState(id,required,valid){
+  const el=$(id);
+  if(!el)return;
+  if(!required){el.classList.remove('is-empty','is-ok');return}
+  markField(el,!!valid);
+}
+function validateAll(){
+  setOptionalFieldState('cName',true,String(draft.customer.name||'').trim().length>=2);
+  setOptionalFieldState('cAddress',true,String(draft.customer.address||'').trim().length>=5);
+  setOptionalFieldState('cOrderDate',true,validDateValue(draft.customer.orderDate));
+
+  const phoneInputs=all('#phoneList input');
+  phoneInputs.forEach((el,i)=>{
+    const value=(draft.customer.phones||[])[i]||'';
+    const required=i===0||!!String(value).trim();
+    setOptionalFieldStateForElement(el,required, i===0?validPhone(value):validPhone(value));
+  });
+
+  const w=activeWin();
+  setOptionalFieldState('wRun',true,num(w.run)>0);
+  const heightIds=['wHr','wHm','wHl'];
+  const hasHeight=heightIds.some(id=>num($(id)?.value)>0);
+  if(!hasHeight)heightIds.forEach(id=>setOptionalFieldState(id,true,false));
+  else heightIds.forEach(id=>{
+    const el=$(id);
+    if(!el)return;
+    const hasValue=num(el.value)>0;
+    setOptionalFieldState(id,hasValue,hasValue);
+  });
+
+  setOptionalFieldState('fPrice',true,num(w.fabric.price)>0);
+  const isArea=w.curtain.type==='زبرا'||w.curtain.type==='کرکره';
+  setOptionalFieldState('chin',!isArea,!isArea&&num(w.curtain.chin)>0);
+  setOptionalFieldState('sewPrice',!isArea,!isArea&&num(w.curtain.sewPrice)>0);
+  setOptionalFieldState('railPrice',true,num(w.hardware.railPrice)>0);
+  setOptionalFieldState('liningPrice',!!w.fabric.liningType,!w.fabric.liningType||num(w.fabric.liningPrice)>0);
+  setOptionalFieldState('decorPrice',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorPrice)>0);
+  setOptionalFieldState('decorQty',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorQty)>0);
+
+  const statusByStep={
+    customer:customerMissingList().length===0,
+    measure:draft.windows.every(x=>windowMeasureMissingList(x).length===0),
+    choose:draft.windows.every(x=>windowChoiceMissingList(x).length===0),
+    review:missingList().length===0
+  };
+  all('.step-btn').forEach(btn=>{
+    const ok=!!statusByStep[btn.dataset.step];
+    btn.classList.toggle('is-valid',ok);
+    btn.classList.toggle('is-invalid',!ok);
+    btn.classList.remove('done');
+  });
+  renderWindowTabs();
+  renderValidList();
+}
+function setOptionalFieldStateForElement(el,required,valid){
+  if(!el)return;
+  if(!required){el.classList.remove('is-empty','is-ok');return}
+  markField(el,!!valid);
 }
 
 /* فقط تلفن دوم؛ بیش از دو شماره در این جریان ثبت نمی‌شود */
@@ -1365,8 +1484,11 @@ function init(){
     }
 
     if(!w.id)w.id=uid();
-    if(w.title==null)w.title='';
-    if(w.room==null)w.room='';
+    if(!w.room)w.room='سالن';
+    if(!w.title||/^پنجره\s+\d+$/u.test(w.title)){
+      const number=draft.windows.slice(0,i).filter(x=>(x.room||'سالن')===w.room).length+1;
+      w.title=w.room+' '+number;
+    }
   });
 
   saveJSON(LS_DRAFT,draft);
@@ -1376,6 +1498,15 @@ function init(){
   validateAll();
 }
 
+document.addEventListener('focusin',event=>{
+  if(event.target&&event.target.matches('input:not([type="checkbox"]):not([type="radio"]),textarea'))document.body.classList.add('keyboard-open');
+});
+document.addEventListener('focusout',()=>{
+  window.setTimeout(()=>{
+    const active=document.activeElement;
+    if(!active||!active.matches('input:not([type="checkbox"]):not([type="radio"]),textarea'))document.body.classList.remove('keyboard-open');
+  },140);
+});
 document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
