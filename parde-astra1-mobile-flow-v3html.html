@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
 :root{
   --navy:#132235;
@@ -196,6 +197,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 .confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .confirm-actions .btn{min-width:88px}
 
+ .product-code-row{display:flex;gap:7px;align-items:center}.product-code-row input{flex:1;min-width:0}.scan-btn{min-width:82px}.product-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.product-thumb{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:10px;background:#f1eee8;display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center;overflow:hidden}.product-thumb img{width:100%;height:100%;object-fit:cover}.product-preview-copy{min-width:0;display:grid;gap:3px}.product-preview-copy b{font-size:12px}.product-preview-copy span,.product-preview-copy small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.product-actions{display:flex;flex-wrap:wrap;gap:6px}.product-actions .btn{flex:1;min-width:100px;font-size:11px}.product-dialog{width:min(560px,100%);max-height:88dvh;overflow:auto}.product-image-preview{min-height:84px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:11px}.product-image-preview img{max-width:100%;max-height:150px;object-fit:contain}.product-bank-list{display:grid;gap:7px;margin-top:12px}.product-bank-item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:7px;border-radius:12px}.product-bank-item img{width:48px;height:48px;object-fit:cover;border-radius:8px}.product-bank-item .meta{flex:1;min-width:0;font-size:11px}.scanner-dialog{width:min(520px,100%)}#scannerVideo{width:100%;max-height:52dvh;object-fit:cover;border-radius:14px;background:#111;margin-top:10px}
 .measure-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .stat{border:1px solid var(--line);background:#fffdf8;border-radius:17px;padding:10px;min-height:72px}
 .stat b{display:block;color:var(--navy);font-size:18px;font-weight:900;line-height:1.3}
@@ -420,18 +422,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
     <section class="page" id="page-choose">
       <div class="page-inner choose-layout">
         <div class="subnav">
-          <button class="active" data-sub="fabric" onclick="goSub('fabric')">پارچه</button>
-          <button data-sub="curtain" onclick="goSub('curtain')">پرده</button>
-          <button data-sub="hardware" onclick="goSub('hardware')">ادوات</button>
+          <button class="active" data-sub="fabric" onclick="goSub('fabric')">پرده</button>
+          <button data-sub="curtain" onclick="goSub('curtain')">دکوری</button>
+          <button data-sub="hardware" onclick="goSub('hardware')">لوازم</button>
         </div>
 
         <div class="subpage active" id="sub-fabric">
           <div class="card">
-            <div class="card-head"><div><h2>انتخاب پارچه</h2><p>کد را وارد کن؛ اگر در بانک قیمت باشد، نام و قیمت خودش پر می‌شود.</p></div><span class="badge badge-blue">۱ از ۳</span></div>
+            <div class="card-head"><div><p>کد محصول را وارد یا با دوربین اسکن کن؛ نام، تصویر و قیمت از بانک محصولات خوانده می‌شود.</p></div><span class="badge badge-blue">۱ از ۳</span></div>
             <div class="form-grid">
-              <div class="field"><label>کد پارچه</label><input id="fCode" placeholder="مثلاً T100" onblur="lookupBank()" oninput="updateFabric()"></div>
-              <div class="field"><label>نام پارچه</label><input id="fName" placeholder="وویل ترک" oninput="updateFabric()"></div>
+              <div class="field full"><label>بارکد / کد محصول</label><div class="product-code-row"><input id="fCode" placeholder="اسکن یا تایپ کد محصول" onblur="lookupBank()" oninput="updateFabric()"><button class="btn btn-soft scan-btn" type="button" onclick="startProductScanner()">📷 اسکن</button></div></div>
+              <div class="product-preview full" id="productPreview"><div class="product-thumb">تصویر محصول</div><div class="product-preview-copy"><b id="productPreviewName">هنوز محصولی انتخاب نشده</b><span id="productPreviewCode">کد محصول: —</span><small id="productPreviewStatus">برای تطبیق دقیق، تصویر محصول را در بانک ثبت کن.</small></div></div>
+              <div class="field"><label>نام محصول</label><input id="fName" placeholder="نام یا مشخصات محصول" oninput="updateFabric()"></div>
               <div class="field"><label>قیمت متری/مترمربع <span class="star">*</span></label><input id="fPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateFabric()"></div>
+              <div class="field full product-actions"><button class="btn btn-soft" type="button" onclick="openProductEditor()">＋ ثبت / ویرایش در بانک</button><button class="btn btn-white" type="button" onclick="openProductBank()">بانک محصولات</button><button class="btn btn-white" type="button" onclick="printCurrentProductLabel()">چاپ برچسب</button></div>
               <div class="field">
                 <label>نوع آستری</label>
                 <select id="liningType" onchange="updateFabric()">
@@ -628,6 +632,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
   </div>
 </div>
 
+<div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>کد باید مختص همین محصول باشد. تصویر کوچک برای تطبیق کالیته و طاقه روی برچسب چاپ می‌شود.</p><div class="form-grid" style="margin-top:12px"><div class="field"><label>کد / بارکد یکتا *</label><input id="pCode" placeholder="مثلاً PP000001"></div><div class="field"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
+<div class="sheet-backdrop" id="productBankSheet"><div class="sheet"><div class="sheet-head"><h3>بانک محصولات</h3><button class="btn btn-soft btn-small" onclick="closeSheet('productBankSheet')">بستن</button></div><div class="sheet-body"><input id="productBankSearch" placeholder="جست‌وجوی کد یا نام" oninput="renderProductBank()"><div class="product-bank-list" id="productBankList"></div></div><div class="sheet-foot"><button class="btn btn-primary" onclick="openProductEditor()">ثبت محصول جدید</button></div></div></div>
+<div class="confirm-backdrop" id="productScanner" role="dialog" aria-modal="true"><div class="confirm-dialog scanner-dialog"><h3>اسکن بارکد محصول</h3><p id="scannerHint">دوربین را روی بارکد بگیر.</p><video id="scannerVideo" playsinline muted></video><div class="confirm-actions"><button class="btn btn-white" onclick="stopProductScanner()">بستن اسکنر</button></div></div></div>
 <div class="confirm-backdrop" id="deleteWindowDialog" role="dialog" aria-modal="true" aria-labelledby="deleteWindowHeading">
   <div class="confirm-dialog">
     <h3 id="deleteWindowHeading">برای حذف این پنجره مطمئن هستید؟</h3>
@@ -645,6 +652,11 @@ const LS_DRAFT='pp_parseh_v3_draft';
 const LS_ORDERS='pp_parseh_v3_orders';
 const LS_SEQ='pp_parseh_v3_seq';
 const LS_BANK='pricebank';
+const LS_PRODUCTS='pp_parseh_v3_products';
+let productImageDraft='';
+let editingProductCode='';
+let productScanStream=null;
+let productScanActive=false;
 
 const stepOrder=['customer','measure','choose','review'];
 const subOrder=['fabric','curtain','hardware'];
