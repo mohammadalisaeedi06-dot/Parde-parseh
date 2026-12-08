@@ -198,7 +198,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 .confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .confirm-actions .btn{min-width:88px}
 
- .product-code-row{display:flex;gap:7px;align-items:center}.product-code-row input{flex:1;min-width:0}.scan-btn{min-width:82px}.product-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.product-thumb{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:10px;background:#f1eee8;display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center;overflow:hidden}.product-thumb img{width:100%;height:100%;object-fit:cover}.product-preview-copy{min-width:0;display:grid;gap:3px}.product-preview-copy b{font-size:12px}.product-preview-copy span,.product-preview-copy small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.product-actions{display:flex;flex-wrap:wrap;gap:6px}.product-actions .btn{flex:1;min-width:100px;font-size:11px}.product-dialog{width:min(560px,100%);max-height:88dvh;overflow:auto}.product-image-preview{min-height:84px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:11px}.product-image-preview img{max-width:100%;max-height:150px;object-fit:contain}.product-bank-list{display:grid;gap:7px;margin-top:12px}.product-bank-item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:7px;border-radius:12px}.product-bank-item img{width:48px;height:48px;object-fit:cover;border-radius:8px}.product-bank-item .meta{flex:1;min-width:0;font-size:11px}.scanner-dialog{width:min(520px,100%)}#scannerVideo{width:100%;max-height:52dvh;object-fit:cover;border-radius:14px;background:#111;margin-top:10px}
+ .product-code-row{display:flex;gap:7px;align-items:center}.product-code-row input{flex:1;min-width:0}.scan-btn{min-width:82px}.product-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}.product-thumb{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:10px;background:#f1eee8;display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center;overflow:hidden}.product-thumb img{width:100%;height:100%;object-fit:cover}.product-preview-copy{min-width:0;display:grid;gap:3px}.product-preview-copy b{font-size:12px}.product-preview-copy span,.product-preview-copy small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.product-actions{display:flex;flex-wrap:wrap;gap:6px}.product-actions .btn{flex:1;min-width:100px;font-size:11px}.product-dialog{width:min(560px,100%);max-height:88dvh;overflow:auto}.product-image-preview{min-height:84px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:11px}.product-image-preview img{max-width:100%;max-height:150px;object-fit:contain}.product-barcode-area{display:grid;gap:8px}.product-barcode-panel{border:1px dashed var(--line);border-radius:12px;padding:8px;text-align:center;background:#fff}.product-barcode-panel svg{width:100%;max-width:320px;height:66px;display:block;margin:auto}.product-barcode-panel span{display:block;font:11px monospace;direction:ltr;letter-spacing:1px;margin-top:3px;color:var(--navy)}.product-bank-list{display:grid;gap:7px;margin-top:12px}.product-bank-item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:7px;border-radius:12px}.product-bank-item img{width:48px;height:48px;object-fit:cover;border-radius:8px}.product-bank-item .meta{flex:1;min-width:0;font-size:11px}.scanner-dialog{width:min(520px,100%)}#scannerVideo{width:100%;max-height:52dvh;object-fit:cover;border-radius:14px;background:#111;margin-top:10px}
 .measure-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .stat{border:1px solid var(--line);background:#fffdf8;border-radius:17px;padding:10px;min-height:72px}
 .stat b{display:block;color:var(--navy);font-size:18px;font-weight:900;line-height:1.3}
@@ -633,7 +633,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
   </div>
 </div>
 
-<div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>کد باید مختص همین محصول باشد. تصویر کوچک برای تطبیق کالیته و طاقه روی برچسب چاپ می‌شود.</p><div class="form-grid" style="margin-top:12px"><div class="field"><label>کد / بارکد یکتا *</label><div class="product-code-row"><input id="pCode" placeholder="کد را وارد یا تولید کن"><button class="btn btn-soft scan-btn" type="button" onclick="generateProductCode()">تولید کد</button></div></div><div class="field"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
+<div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>ابتدا نام و کد را ثبت کن، سپس عکس محصول را انتخاب کن و در پایان بارکد خطی یکتا را بساز. عکس فقط در نرم‌افزار نمایش داده می‌شود و روی برچسب چاپ نخواهد شد.</p><div class="form-grid" style="margin-top:12px"><div class="field full"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field full"><label>کد محصول *</label><input id="pCode" placeholder="کد را وارد کن یا بعداً بساز" oninput="resetProductBarcodePreview()"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول (برای نمایش پس از اسکن)</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div><div class="field full product-barcode-area"><button class="btn btn-soft" type="button" onclick="generateProductBarcode()">تولید بارکد یکتا</button><div class="product-barcode-panel" id="productBarcodePanel" style="display:none"><svg id="productBarcodeSvg"></svg><span id="productBarcodeValue"></span></div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
 <div class="sheet-backdrop" id="productBankSheet"><div class="sheet"><div class="sheet-head"><h3>بانک محصولات</h3><button class="btn btn-soft btn-small" onclick="closeSheet('productBankSheet')">بستن</button></div><div class="sheet-body"><input id="productBankSearch" placeholder="جست‌وجوی کد یا نام" oninput="renderProductBank()"><div class="product-bank-list" id="productBankList"></div></div><div class="sheet-foot"><button class="btn btn-primary" onclick="openProductEditor()">ثبت محصول جدید</button></div></div></div>
 <div class="confirm-backdrop" id="productScanner" role="dialog" aria-modal="true"><div class="confirm-dialog scanner-dialog"><h3>اسکن بارکد محصول</h3><p id="scannerHint">دوربین را روی بارکد بگیر.</p><video id="scannerVideo" playsinline muted></video><div class="confirm-actions"><button class="btn btn-white" onclick="stopProductScanner()">بستن اسکنر</button></div></div></div>
 <div class="confirm-backdrop" id="deleteWindowDialog" role="dialog" aria-modal="true" aria-labelledby="deleteWindowHeading">
@@ -656,6 +656,7 @@ const LS_BANK='pricebank';
 const LS_PRODUCTS='pp_parseh_v3_products';
 const LS_PRODUCT_SEQ='pp_parseh_v3_product_seq';
 let productImageDraft='';
+let productBarcodeGeneratedCode='';
 let editingProductCode='';
 let productScanStream=null;
 let productScanActive=false;
@@ -907,7 +908,7 @@ function updateFabric(){
   const w=activeWin();
   w.fabric.code=$('fCode').value.trim();w.fabric.name=$('fName').value.trim();w.fabric.price=num($('fPrice').value);
   const selectedProduct=productRecords().find(p=>String(p.code)===w.fabric.code);
-  if(selectedProduct){w.fabric.productId=selectedProduct.code;w.fabric.image=selectedProduct.image||'';}
+  if(selectedProduct){w.fabric.productId=selectedProduct.code;}
   renderProductPreview();
   w.fabric.liningType=$('liningType').value;w.fabric.liningPrice=num($('liningPrice').value);w.fabric.liningName=$('liningName').value.trim();
   renderChooseTotals();persist();
@@ -1071,12 +1072,32 @@ function generateProductCode(){
   do{seq++;code='PP'+String(seq).padStart(8,'0')}while(used.has(code));
   localStorage.setItem(LS_PRODUCT_SEQ,String(seq));
   $('pCode').value=code;
-  if(!$('fCode').value.trim())$('fCode').value=code;
-  toast('کد یکتای داخلی تولید شد');
+  productBarcodeGeneratedCode='';
+  return code;
+}
+function resetProductBarcodePreview(){
+  productBarcodeGeneratedCode='';
+  if($('productBarcodePanel'))$('productBarcodePanel').style.display='none';
+}
+function generateProductBarcode(){
+  const name=$('pName').value.trim();
+  if(!name){toast('اول نام محصول را وارد کن');$('pName').focus();return;}
+  let code=$('pCode').value.trim();
+  if(!code)code=generateProductCode();
+  const conflict=productRecords().find(p=>String(p.code).toLowerCase()===code.toLowerCase()&&p.code!==editingProductCode);
+  if(conflict){toast('این کد قبلاً برای محصول دیگری استفاده شده؛ کد دیگری وارد کن');return;}
+  if(typeof JsBarcode!=='function'){toast('کتابخانه بارکد بارگذاری نشده؛ اتصال اینترنت را بررسی کن');return;}
+  try{
+    JsBarcode('#productBarcodeSvg',code,{format:'CODE128',displayValue:false,margin:3,height:42,lineColor:'#111',width:1.6});
+    $('productBarcodeValue').textContent=code;
+    $('productBarcodePanel').style.display='block';
+    productBarcodeGeneratedCode=code;
+    toast('بارکد خطی ساده و یکتا ساخته شد');
+  }catch(e){toast('ساخت بارکد ممکن نشد؛ کد را بررسی کن');}
 }
 function renderProductPreview(){
   const w=activeWin(),p=productRecords().find(x=>String(x.code)===String(w.fabric.code||''));
-  const image=(p&&p.image)||w.fabric.image||'';
+  const image=(p&&p.image)||'';
   const thumb=$('productPreview')&&$('productPreview').querySelector('.product-thumb');
   if(thumb)thumb.innerHTML=image?'<img alt="تصویر محصول" src="'+image+'">':'تصویر محصول';
   if($('productPreviewName'))$('productPreviewName').textContent=(p&&p.name)||w.fabric.name||'هنوز محصولی انتخاب نشده';
@@ -1087,14 +1108,17 @@ function openProductEditor(code){
   const p=code?productRecords().find(x=>x.code===code):null;
   editingProductCode=p?p.code:'';
   productImageDraft=p?p.image||'':(activeWin().fabric.image||'');
+  productBarcodeGeneratedCode='';
   $('productEditorTitle').textContent=p?'ویرایش محصول':'ثبت محصول در بانک';
-  $('pCode').value=p?p.code:$('fCode').value.trim();
   $('pName').value=p?p.name:$('fName').value.trim();
+  $('pCode').value=p?p.code:$('fCode').value.trim();
   $('pCategory').value=p?p.category||'پرده':(currentSub==='curtain'?'دکوری':currentSub==='hardware'?'لوازم':'پرده');
   $('pPrice').value=p&&p.price?fmt(p.price):$('fPrice').value;
   $('pImageFile').value='';
   $('pImagePreview').innerHTML=productImageDraft?'<img src="'+productImageDraft+'" alt="پیش‌نمایش محصول">':'تصویر ثبت نشده';
+  $('productBarcodePanel').style.display='none';
   $('productEditor').classList.add('show');
+  if(p)generateProductBarcode();
 }
 function closeProductEditor(){$('productEditor').classList.remove('show')}
 function loadProductImage(input){
@@ -1119,18 +1143,20 @@ function loadProductImage(input){
 }
 function saveProductRecord(){
   const code=$('pCode').value.trim(),name=$('pName').value.trim();
-  if(!code||!name){toast('کد و نام محصول ضروری است');return;}
+  if(!name){toast('نام محصول را وارد کن');return;}
+  if(!code){toast('کد محصول را وارد یا تولید کن');return;}
+  if(productBarcodeGeneratedCode!==code){toast('بعد از وارد کردن نام و کد و عکس، ابتدا بارکد را تولید کن');return;}
   const list=productRecords();
   const conflict=list.find(p=>String(p.code).toLowerCase()===code.toLowerCase()&&p.code!==editingProductCode);
   if(conflict){toast('این کد قبلاً برای محصول دیگری ثبت شده؛ کد تکراری مجاز نیست');return;}
-  if(!productImageDraft){toast('برای جلوگیری از اشتباه، تصویر محصول را هم ثبت کن');return;}
+  if(!productImageDraft){toast('تصویر محصول را هم انتخاب کن تا پس از اسکن نمایش داده شود');return;}
   const record={code:code,name:name,category:$('pCategory').value,price:num($('pPrice').value),image:productImageDraft,updatedAt:new Date().toISOString()};
   const idx=list.findIndex(p=>p.code===editingProductCode);
   if(idx>=0)list[idx]=record;else list.unshift(record);
   try{saveJSON(LS_PRODUCTS,list)}catch(e){toast('فضای ذخیره مرورگر کافی نیست؛ تصویر کوچک‌تری انتخاب کن');return;}
   $('fCode').value=code;$('fName').value=name;$('fPrice').value=record.price?fmt(record.price):'';
-  const w=activeWin();w.fabric.productId=code;w.fabric.image=record.image;
-  updateFabric();closeProductEditor();toast('محصول با کد یکتا در بانک ثبت شد');
+  const w=activeWin();w.fabric.productId=code;
+  updateFabric();closeProductEditor();toast('محصول و تصویرش در بانک ثبت شد؛ برچسب آماده چاپ است');
 }
 function openProductBank(){
   $('productBankSearch').value='';
@@ -1162,10 +1188,10 @@ function printCurrentProductLabel(){
 function printProductLabel(p){
   if(typeof JsBarcode!=='function'){toast('کتابخانه بارکد بارگذاری نشده؛ اتصال اینترنت را بررسی کن');return;}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  try{JsBarcode(svg,p.code,{format:'CODE128',displayValue:false,margin:0,height:36,lineColor:'#111'});}catch(e){toast('کد محصول برای بارکد معتبر نیست');return;}
+  try{JsBarcode(svg,p.code,{format:'CODE128',displayValue:false,margin:3,height:42,lineColor:'#111',width:1.6});}catch(e){toast('کد محصول برای بارکد معتبر نیست');return;}
   const w=window.open('','_blank');if(!w){toast('اجازه بازشدن پنجره چاپ را بده');return;}
   const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>برچسب محصول</title><style>body{font-family:Tahoma;margin:0;padding:4mm}.label{width:70mm;min-height:32mm;border:1px solid #bbb;padding:2mm;display:grid;grid-template-columns:22mm 1fr;gap:2mm;align-items:center;break-inside:avoid}.photo{width:22mm;height:26mm;object-fit:cover}.name{font-size:10pt;font-weight:bold}.code{font:8pt monospace;direction:ltr;text-align:right;margin-top:2mm}.barcode{width:100%;height:13mm;display:block;margin-top:1mm}@page{size:auto;margin:3mm}</style><div class="label"><img class="photo" src="'+p.image+'"><div><div class="name">'+esc(p.name)+'</div><div class="code">'+esc(p.code)+'</div>'+svg.outerHTML.replace('<svg','<svg class="barcode"')+'</div></div><script>window.onload=function(){setTimeout(function(){window.print()},250)};<\/script></html>';
+  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>برچسب محصول</title><style>body{font-family:Tahoma;margin:0;padding:3mm}.label{width:50mm;min-height:23mm;border:1px solid #bbb;padding:2mm;text-align:center;break-inside:avoid}.name{font-size:9pt;font-weight:bold;white-space:normal;overflow-wrap:anywhere}.code{font:8pt monospace;direction:ltr;text-align:center;margin-top:2mm}.barcode{width:100%;height:12mm;display:block;margin:1mm auto 0}@page{size:auto;margin:2mm}</style><div class="label"><div class="name">'+esc(p.name)+'</div><div class="code">'+esc(p.code)+'</div>'+svg.outerHTML.replace('<svg','<svg class="barcode"')+'</div><script>window.onload=function(){setTimeout(function(){window.print()},250)};<\/script></html>';
   w.document.open();w.document.write(html);w.document.close();
 }
 async function startProductScanner(){
