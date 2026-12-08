@@ -633,7 +633,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
   </div>
 </div>
 
-<div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>کد باید مختص همین محصول باشد. تصویر کوچک برای تطبیق کالیته و طاقه روی برچسب چاپ می‌شود.</p><div class="form-grid" style="margin-top:12px"><div class="field"><label>کد / بارکد یکتا *</label><input id="pCode" placeholder="مثلاً PP000001"></div><div class="field"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
+<div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>کد باید مختص همین محصول باشد. تصویر کوچک برای تطبیق کالیته و طاقه روی برچسب چاپ می‌شود.</p><div class="form-grid" style="margin-top:12px"><div class="field"><label>کد / بارکد یکتا *</label><div class="product-code-row"><input id="pCode" placeholder="کد را وارد یا تولید کن"><button class="btn btn-soft scan-btn" type="button" onclick="generateProductCode()">تولید کد</button></div></div><div class="field"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
 <div class="sheet-backdrop" id="productBankSheet"><div class="sheet"><div class="sheet-head"><h3>بانک محصولات</h3><button class="btn btn-soft btn-small" onclick="closeSheet('productBankSheet')">بستن</button></div><div class="sheet-body"><input id="productBankSearch" placeholder="جست‌وجوی کد یا نام" oninput="renderProductBank()"><div class="product-bank-list" id="productBankList"></div></div><div class="sheet-foot"><button class="btn btn-primary" onclick="openProductEditor()">ثبت محصول جدید</button></div></div></div>
 <div class="confirm-backdrop" id="productScanner" role="dialog" aria-modal="true"><div class="confirm-dialog scanner-dialog"><h3>اسکن بارکد محصول</h3><p id="scannerHint">دوربین را روی بارکد بگیر.</p><video id="scannerVideo" playsinline muted></video><div class="confirm-actions"><button class="btn btn-white" onclick="stopProductScanner()">بستن اسکنر</button></div></div></div>
 <div class="confirm-backdrop" id="deleteWindowDialog" role="dialog" aria-modal="true" aria-labelledby="deleteWindowHeading">
@@ -654,6 +654,7 @@ const LS_ORDERS='pp_parseh_v3_orders';
 const LS_SEQ='pp_parseh_v3_seq';
 const LS_BANK='pricebank';
 const LS_PRODUCTS='pp_parseh_v3_products';
+const LS_PRODUCT_SEQ='pp_parseh_v3_product_seq';
 let productImageDraft='';
 let editingProductCode='';
 let productScanStream=null;
@@ -1064,6 +1065,15 @@ function goSub(sub){currentSub=sub;all('.subnav button').forEach(b=>b.classList.
 
 
 function productRecords(){return readJSON(LS_PRODUCTS,[])}
+function generateProductCode(){
+  const list=productRecords(),used=new Set(list.map(p=>String(p.code).toUpperCase()));
+  let seq=Number(localStorage.getItem(LS_PRODUCT_SEQ)||'0'),code='';
+  do{seq++;code='PP'+String(seq).padStart(8,'0')}while(used.has(code));
+  localStorage.setItem(LS_PRODUCT_SEQ,String(seq));
+  $('pCode').value=code;
+  if(!$('fCode').value.trim())$('fCode').value=code;
+  toast('کد یکتای داخلی تولید شد');
+}
 function renderProductPreview(){
   const w=activeWin(),p=productRecords().find(x=>String(x.code)===String(w.fabric.code||''));
   const image=(p&&p.image)||w.fabric.image||'';
@@ -1140,7 +1150,8 @@ function renderProductBank(){
     const info=document.createElement('span');info.textContent=p.code+' · '+(p.category||'')+' · '+fmt(p.price||0)+' تومان';
     const edit=document.createElement('button');edit.className='btn btn-soft btn-small';edit.textContent='ویرایش';
     edit.onclick=function(){closeSheet('productBankSheet');openProductEditor(p.code)};
-    row.appendChild(img);meta.appendChild(name);meta.appendChild(info);row.appendChild(meta);row.appendChild(edit);box.appendChild(row);
+    const label=document.createElement('button');label.className='btn btn-white btn-small';label.textContent='برچسب';label.onclick=function(){printProductLabel(p)};
+    row.appendChild(img);meta.appendChild(name);meta.appendChild(info);row.appendChild(meta);row.appendChild(label);row.appendChild(edit);box.appendChild(row);
   });
 }
 function printCurrentProductLabel(){
