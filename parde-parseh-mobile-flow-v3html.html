@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پرده پارسه | موبایل فلو V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{
+  --navy:#132235;
+  --navy2:#1f344d;
+  --gold:#c99a2e;
+  --gold2:#efd48a;
+  --cream:#f6f1e6;
+  --paper:#fffdfa;
+  --white:#fff;
+  --ink:#1b2633;
+  --muted:#6c7986;
+  --line:#e6dccb;
+  --ok:#26734d;
+  --okbg:#eaf6ef;
+  --okfield:#eef8f1;
+  --okborder:#bfe3cd;
+  --warn:#ad7417;
+  --warnbg:#fff3d8;
+  --danger:#b4483a;
+  --dangerbg:#fff0ee;
+  --reqfield:#fdecea;
+  --reqborder:#f0c7c0;
+  --blue:#2d6cdf;
+  --bluebg:#edf4ff;
+  --shadow:0 16px 40px rgba(19,34,53,.12);
+  --soft:0 8px 22px rgba(19,34,53,.07);
+  --r:18px;
+  --r2:24px;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  margin:0;
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif;
+  background:linear-gradient(180deg,#fbf8f0,#efe6d7);
+  color:var(--ink);
+}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{
+  height:100dvh;
+  max-width:1480px;
+  margin:0 auto;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  background:
+    radial-gradient(circle at 100% -10%,rgba(201,154,46,.18),transparent 26rem),
+    var(--cream);
+}
+.top{
+  background:linear-gradient(135deg,var(--navy),#213a56);
+  color:white;
+  padding:12px 12px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:42px;height:42px;border-radius:16px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#3b2b07;font-weight:900;font-size:22px;flex:0 0 auto;
+}
+.brand b{display:block;font-size:16px;line-height:1.4}
+.brand span{display:block;font-size:11px;color:#cbd7e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.top-actions{display:flex;gap:7px;align-items:center}
+.btn{
+  border:0;border-radius:14px;min-height:40px;padding:9px 12px;
+  font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;white-space:nowrap;
+}
+.btn-primary{background:var(--gold);color:white;box-shadow:0 10px 22px rgba(201,154,46,.24)}
+.btn-navy{background:var(--navy);color:white}
+.btn-soft{background:#f4ecdc;color:var(--navy);border:1px solid var(--line)}
+.btn-white{background:white;color:var(--navy);border:1px solid var(--line)}
+.btn-danger{background:var(--dangerbg);color:var(--danger);border:1px solid #f0cbc5}
+.btn-ok{background:var(--okbg);color:var(--ok);border:1px solid #cbead5}
+.btn-small{min-height:34px;padding:7px 9px;border-radius:12px;font-size:11.5px}
+.btn-ico{min-height:40px;width:42px;padding:0;flex:0 0 auto}
+.stepper{
+  background:rgba(255,255,255,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:8px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+.step-btn{
+  border:0;min-height:46px;border-radius:15px;background:transparent;
+  color:var(--muted);font-size:11px;font-weight:900;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;
+}
+.step-btn span.n{
+  width:22px;height:22px;border-radius:9px;background:#f0e8d9;color:var(--navy);
+  display:grid;place-items:center;font-size:11px;
+}
+.step-btn.active{background:#efe3ca;color:var(--navy);box-shadow:inset 0 0 0 1px rgba(201,154,46,.22)}
+.step-btn.active span.n{background:var(--navy);color:white}
+.step-btn.done span.n{background:var(--ok);color:white}
+.stage{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
+.page{display:none;min-height:0;overflow:auto;padding:10px;scroll-behavior:smooth}
+.page.active{display:block}
+.page-inner{max-width:880px;margin:0 auto}
+.card{
+  background:rgba(255,255,255,.92);border:1px solid var(--line);
+  border-radius:var(--r2);padding:13px;box-shadow:var(--soft);margin-bottom:10px;
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px}
+.card-head h2{margin:0;color:var(--navy);font-size:15.5px;font-weight:900;line-height:1.6}
+.card-head p{margin:2px 0 0;color:var(--muted);font-size:11.5px;line-height:1.7}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+  padding:4px 8px;font-size:10.5px;font-weight:900;line-height:1.6;white-space:nowrap;
+}
+.badge-blue{background:var(--bluebg);color:var(--blue)}
+.badge-ok{background:var(--okbg);color:var(--ok)}
+.badge-warn{background:var(--warnbg);color:var(--warn)}
+.badge-muted{background:#f1f3f5;color:#65717e}
+.badge-danger{background:var(--dangerbg);color:var(--danger)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:10.5px;font-weight:900;margin:0 2px 4px}
+label .star{color:var(--danger)}
+input,select,textarea{
+  width:100%;min-height:42px;border:1.5px solid var(--line);background:var(--paper);
+  border-radius:14px;outline:0;color:var(--ink);padding:9px 10px;font-size:12.5px;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+textarea{resize:none;min-height:70px;line-height:1.8}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,154,46,.13)}
+input.req.is-empty,select.req.is-empty,textarea.req.is-empty{background:var(--reqfield);border-color:var(--reqborder)}
+input.req.is-ok,select.req.is-ok,textarea.req.is-ok{background:var(--okfield);border-color:var(--okborder)}
+.compact-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{
+  min-height:42px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;
+  padding:8px 10px;display:flex;align-items:center;gap:8px;color:#334252;font-size:12px;font-weight:800;
+}
+.check input{width:17px;height:17px;min-height:0;accent-color:var(--gold);padding:0}
+.phone-row{display:flex;gap:7px;margin-bottom:7px}
+.phone-row input{flex:1}
+.phone-row .btn{flex:0 0 auto}
+.amount-card{background:linear-gradient(135deg,var(--navy),#213a56);color:white;border:0;box-shadow:var(--shadow)}
+.amount-card .card-head h2{color:white}
+.amount-card .card-head p{color:#cbd7e4}
+.money{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.big-money{font-size:23px;font-weight:900;line-height:1.4;margin-top:6px}
+.mini-list{display:grid;gap:7px}
+.mini-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.16);font-size:12px;
+}
+.card:not(.amount-card) .mini-row{border-bottom:1px solid var(--line);color:#405060}
+.mini-row:last-child{border-bottom:0}
+.room-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:10px;
+}
+.window-tabs{display:flex;gap:6px;overflow:auto;padding:1px 0 8px;margin-bottom:7px}
+.window-tab{
+  border:1px solid var(--line);background:#fffdf8;color:var(--muted);border-radius:999px;
+  padding:8px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;
+}
+.window-tab.active{background:var(--navy);border-color:var(--navy);color:white}
+.measure-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{border:1px solid var(--line);background:#fffdf8;border-radius:17px;padding:10px;min-height:72px}
+.stat b{display:block;color:var(--navy);font-size:18px;font-weight:900;line-height:1.3}
+.stat span{display:block;color:var(--muted);font-size:10.5px;font-weight:800;margin-top:3px}
+.segment{display:flex;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;overflow:hidden;min-height:42px}
+.segment button{flex:1;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:900}
+.segment button.active{background:var(--navy);color:white}
+.choose-layout{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+.subnav{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:-10px;z-index:4;
+  padding:0 0 6px;background:linear-gradient(180deg,var(--cream),rgba(246,241,230,.85));backdrop-filter:blur(10px);
+}
+.subnav button{border:1px solid var(--line);background:white;color:var(--muted);border-radius:15px;min-height:44px;font-weight:900;font-size:12px}
+.subnav button.active{background:var(--navy);border-color:var(--navy);color:white}
+.subpage{display:none}
+.subpage.active{display:block}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.review-list{display:grid;gap:8px}
+.review-item{border:1px solid var(--line);background:#fffdf8;border-radius:18px;padding:10px}
+.review-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.review-item b{color:var(--navy);font-size:13px}
+.review-item small{color:var(--muted);font-size:11px;line-height:1.8}
+.qr-box{display:flex;align-items:center;gap:12px}
+.qr-img{width:92px;height:92px;flex:0 0 auto;background:white;border:1px solid var(--line);border-radius:14px;padding:6px}
+.qr-img img,.qr-img svg{width:100%;height:100%;display:block}
+.qr-info b{display:block;color:var(--navy);font-size:15px;direction:ltr;text-align:right;letter-spacing:.02em}
+.qr-info span{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.7}
+.bottom-bar{
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + var(--safe));display:grid;grid-template-columns:auto 1fr auto;
+  align-items:center;gap:8px;box-shadow:0 -10px 30px rgba(19,34,53,.10);
+}
+.bottom-total{min-width:0;color:var(--navy)}
+.bottom-total span{display:block;color:var(--muted);font-size:10px;font-weight:900}
+.bottom-total b{display:block;direction:ltr;text-align:right;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(11,18,28,.58);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.sheet-backdrop.show{display:flex}
+.sheet{width:min(680px,100%);max-height:86dvh;overflow:auto;background:white;border-radius:26px;box-shadow:0 26px 80px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.45)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.sheet-head h3{margin:0;color:var(--navy);font-size:16px}
+.sheet-body{padding:14px}
+.sheet-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+.orders-list{display:grid;gap:8px}
+.order-card{border:1px solid var(--line);background:#fffdf8;border-radius:18px;padding:10px}
+.order-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.order-card b{display:block;color:var(--navy);font-size:13px}
+.order-card small{display:block;color:var(--muted);font-size:11px;line-height:1.7}
+.order-card .oid{direction:ltr;text-align:right;letter-spacing:.02em}
+.order-actions{display:flex;flex-wrap:wrap;gap:6px}
+.qr-center{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px}
+.qr-center .qr-big{width:220px;height:220px;background:white;border:1px solid var(--line);border-radius:18px;padding:12px}
+.qr-center .qr-big img,.qr-center .qr-big svg{width:100%;height:100%;display:block}
+.qr-center b{font-size:17px;color:var(--navy);direction:ltr;letter-spacing:.03em}
+.toast{position:fixed;left:50%;bottom:calc(74px + var(--safe));transform:translateX(-50%) translateY(10px);background:var(--navy);color:white;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:900;opacity:0;z-index:80;pointer-events:none;transition:.22s ease;box-shadow:0 12px 28px rgba(19,34,53,.22);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.desktop-side{display:none}
+@media (min-width:900px){
+  .app{padding:14px;gap:12px;grid-template-columns:1fr 340px;grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(circle at 100% -10%,rgba(201,154,46,.18),transparent 32rem),var(--cream)}
+  .top,.stepper,.bottom-bar{grid-column:1/-1;border-radius:24px}
+  .stage{grid-column:1/2;min-height:0}
+  .page{padding:0}
+  .desktop-side{grid-column:2/3;grid-row:3/4;display:block;min-height:0;overflow:auto}
+  .page-inner{max-width:none}
+  .card{padding:16px}
+  .brand span{max-width:none}
+  .form-grid{grid-template-columns:repeat(3,1fr)}
+  .field.full{grid-column:1/-1}
+}
+@media (max-width:390px){
+  .form-grid{gap:7px}
+  input,select,textarea{font-size:12px;padding:8px}
+  .btn{padding:8px 10px}
+  .measure-summary{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">پ</div>
+      <div>
+        <b>پرده پارسه</b>
+        <span>ثبت سریع سفارش، کد و QR یکتا</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-white btn-small" onclick="openOrders()">آرشیو</button>
+      <button class="btn btn-primary btn-small" onclick="newOrder()">جدید</button>
+    </div>
+  </header>
+
+  <nav class="stepper">
+    <button class="step-btn active" data-step="customer" onclick="goStep('customer')"><span class="n">۱</span>مشتری</button>
+    <button class="step-btn" data-step="measure" onclick="goStep('measure')"><span class="n">۲</span>اندازه</button>
+    <button class="step-btn" data-step="choose" onclick="goStep('choose')"><span class="n">۳</span>انتخاب</button>
+    <button class="step-btn" data-step="review" onclick="goStep('review')"><span class="n">۴</span>تأیید</button>
+  </nav>
+
+  <main class="stage">
+    <!-- STEP 1: CUSTOMER + ROOM MANAGEMENT -->
+    <section class="page active" id="page-customer">
+      <div class="page-inner">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>مشخصات مشتری</h2></div>
+            <span class="badge badge-blue oid" id="orderIdBadge">—</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>نام مشتری <span class="star">*</span></label>
+              <input id="cName" class="req" placeholder="مثلاً آقای سعیدی" oninput="updateCustomer()">
+            </div>
+            <div class="field">
+              <label>نحوه آشنایی</label>
+              <select id="cSource" onchange="updateCustomer()">
+                <option value="">نامشخص</option>
+                <option value="معرفی">معرفی مشتری قبلی</option>
+                <option value="مغازه">مراجعه حضوری</option>
+                <option value="اینستاگرام">اینستاگرام</option>
+                <option value="تابلو">تابلو/محل</option>
+                <option value="سایر">سایر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>اولویت</label>
+              <select id="cPriority" onchange="updateCustomer()">
+                <option value="normal">عادی</option>
+                <option value="fast">فوری</option>
+                <option value="vip">VIP</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label>تلفن‌ها <span class="star">*</span></label>
+              <div id="phoneList"></div>
+              <button class="btn btn-soft btn-small" onclick="addPhone()">+ افزودن تلفن دوم</button>
+            </div>
+
+            <div class="field full">
+              <label>آدرس محل نصب <span class="star">*</span></label>
+              <textarea id="cAddress" class="req" placeholder="آدرس کامل محل نصب..." oninput="updateCustomer()"></textarea>
+            </div>
+
+            <div class="field">
+              <label>تاریخ ثبت، شمسی <span class="star">*</span></label>
+              <input id="cOrderDate" class="req" placeholder="۱۴۰۵/۰۹/۱۸" oninput="updateCustomer()">
+            </div>
+            <div class="field">
+              <label>تاریخ تحویل/نصب، شمسی</label>
+              <input id="cDeliverDate" placeholder="۱۴۰۵/۰۹/۲۱" oninput="updateCustomer()">
+            </div>
+            <div class="field">
+              <label>وضعیت سفارش</label>
+              <select id="cStatus" onchange="updateCustomer()">
+                <option value="lead">سرنخ</option>
+                <option value="measured">اندازه‌گیری</option>
+                <option value="quoted" selected>پیش‌فاکتور</option>
+                <option value="approved">تأیید مشتری</option>
+                <option value="workshop">کارگاه</option>
+                <option value="ready_install">آماده نصب</option>
+                <option value="installed">نصب شده</option>
+                <option value="settled">تسویه</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label>یادداشت مشتری</label>
+              <input id="cNote" placeholder="سلیقه، حساسیت رنگ، ساعت تماس مناسب..." oninput="updateCustomer()">
+            </div>
+          </div>
+
+          <div class="compact-row" style="margin-top:4px">
+            <label class="check"><input id="cInstall" type="checkbox" checked onchange="updateCustomer()"> نصب دارد</label>
+            <label class="check"><input id="cInstallInvoice" type="checkbox" checked onchange="updateCustomer()"> اجرت نصب ۱۰٪ لحاظ شود</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>مدیریت فضا و پنجره</h2><p>فضاها و پنجره‌های این سفارش را اینجا بساز؛ اندازه و متریال در مراحل بعد وارد می‌شود.</p></div>
+            <button class="btn btn-soft btn-small" onclick="addRoomPrompt()">+ فضا</button>
+          </div>
+          <div id="roomManager"></div>
+        </div>
+
+        <div class="card amount-card">
+          <div class="card-head"><div><h2>وضعیت فعلی سفارش</h2><p>بعد از ثبت پنجره‌ها و قیمت‌ها، مبلغ اینجا به‌روز می‌شود.</p></div></div>
+          <div class="big-money money" id="customerRemain">۰ تومان</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: MEASURE -->
+    <section class="page" id="page-measure">
+      <div class="page-inner">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>اندازه‌گیری پنجره</h2><p>هر بار فقط یک پنجره. پنجره‌های دیگر از نوار بالا انتخاب می‌شوند.</p></div>
+            <button class="btn btn-soft btn-small" onclick="addWindow()">+ پنجره</button>
+          </div>
+          <div class="window-tabs" id="windowTabs"></div>
+          <div class="form-grid">
+            <div class="field"><label>نام فضا</label><input id="wRoom" placeholder="سالن" oninput="updateWindow()"></div>
+            <div class="field"><label>نام پنجره</label><input id="wTitle" placeholder="سالن ۱" oninput="updateWindow()"></div>
+            <div class="field">
+              <label>نوع اندازه</label>
+              <select id="wMeasureMode" onchange="updateWindow()">
+                <option value="new">سفارش جدید</option>
+                <option value="repair">تعمیرات</option>
+              </select>
+            </div>
+            <div class="field"><label>عرض فیت، سانت</label><input id="wFit" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field"><label>عرض اجرا، سانت <span class="star">*</span></label><input id="wRun" class="req" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field"><label>دیوار به دیوار، سانت</label><input id="wWall" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field"><label>ارتفاع راست</label><input id="wHr" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field"><label>ارتفاع وسط</label><input id="wHm" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field"><label>ارتفاع چپ</label><input id="wHl" inputmode="decimal" oninput="updateWindow()"></div>
+            <div class="field full"><label>یادداشت اندازه‌گیری</label><textarea id="wNotes" placeholder="مانع، اختلاف ارتفاع، محل نصب خاص..." oninput="updateWindow()"></textarea></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>خلاصه اندازه‌گیری</h2><p id="heightHint">هنوز اندازه کافی وارد نشده است.</p></div>
+            <button class="btn btn-danger btn-small" onclick="removeActiveWindow()">حذف پنجره</button>
+          </div>
+          <div class="measure-summary">
+            <div class="stat"><b id="sWidth">۰</b><span>عرض اجرا</span></div>
+            <div class="stat"><b id="sHeight">۰</b><span>ارتفاع اجرا</span></div>
+            <div class="stat"><b id="sArea">۰</b><span>مساحت تقریبی</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: CHOOSE -->
+    <section class="page" id="page-choose">
+      <div class="page-inner choose-layout">
+        <div class="subnav">
+          <button class="active" data-sub="fabric" onclick="goSub('fabric')">پارچه</button>
+          <button data-sub="curtain" onclick="goSub('curtain')">پرده</button>
+          <button data-sub="hardware" onclick="goSub('hardware')">ادوات</button>
+        </div>
+
+        <div class="subpage active" id="sub-fabric">
+          <div class="card">
+            <div class="card-head"><div><h2>انتخاب پارچه</h2><p>کد را وارد کن؛ اگر در بانک قیمت باشد، نام و قیمت خودش پر می‌شود.</p></div><span class="badge badge-blue">۱ از ۳</span></div>
+            <div class="form-grid">
+              <div class="field"><label>کد پارچه</label><input id="fCode" placeholder="مثلاً T100" onblur="lookupBank()" oninput="updateFabric()"></div>
+              <div class="field"><label>نام پارچه</label><input id="fName" placeholder="وویل ترک" oninput="updateFabric()"></div>
+              <div class="field"><label>قیمت متری/مترمربع <span class="star">*</span></label><input id="fPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateFabric()"></div>
+              <div class="field">
+                <label>نوع آستری</label>
+                <select id="liningType" onchange="updateFabric()">
+                  <option value="">بدون آستری</option>
+                  <option value="simple">آستری ساده</option>
+                  <option value="blackout">بلک‌اوت</option>
+                </select>
+              </div>
+              <div class="field"><label>قیمت آستری</label><input id="liningPrice" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateFabric()"></div>
+              <div class="field"><label>کد/نام آستری</label><input id="liningName" placeholder="اختیاری" oninput="updateFabric()"></div>
+            </div>
+          </div>
+          <div class="card amount-card">
+            <div class="card-head"><div><h2>جمع پارچه پنجره فعال</h2><p>متراژ بر اساس عرض اجرا و ضریب پرده محاسبه می‌شود.</p></div></div>
+            <div class="mini-row"><span>متراژ پارچه</span><b class="money" id="fabricMeters">۰</b></div>
+            <div class="mini-row"><span>هزینه پارچه</span><b class="money" id="fabricCost">۰</b></div>
+            <div class="mini-row"><span>هزینه آستری</span><b class="money" id="liningCost">۰</b></div>
+          </div>
+        </div>
+
+        <div class="subpage" id="sub-curtain">
+          <div class="card">
+            <div class="card-head"><div><h2>انتخاب مدل پرده</h2><p>فقط تنظیمات مدل. هیچ عددی پیش‌فرض وارد نمی‌شود.</p></div><span class="badge badge-warn">۲ از ۳</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>مدل پرده</label>
+                <select id="curtainType" onchange="updateCurtain()">
+                  <option value="مینیمال">مینیمال</option>
+                  <option value="ساده">ساده</option>
+                  <option value="پلیسه">پلیسه</option>
+                  <option value="پانچ">پانچ</option>
+                  <option value="زبرا">زبرا</option>
+                  <option value="کرکره">کرکره</option>
+                  <option value="خاص">خاص</option>
+                </select>
+              </div>
+              <div class="field"><label>ضریب چین <span class="star">*</span></label><input id="chin" class="req" inputmode="decimal" placeholder="مثلاً ۳" oninput="updateCurtain()"></div>
+              <div class="field"><label>قیمت دوخت/نوار <span class="star">*</span></label><input id="sewPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateCurtain()"></div>
+              <div class="field">
+                <label>دکوری</label>
+                <select id="decorMode" onchange="updateCurtain()">
+                  <option value="">ندارد</option>
+                  <option value="straight">راسته</option>
+                  <option value="double">دوبل</option>
+                  <option value="classic">کلاسیک</option>
+                </select>
+              </div>
+              <div class="field"><label>قیمت دکوری</label><input id="decorPrice" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateCurtain()"></div>
+              <div class="field"><label>تعداد پنل دکوری</label><input id="decorQty" inputmode="numeric" placeholder="مثلاً ۲" oninput="updateCurtain()"></div>
+              <div class="field full"><label>توضیح پرده</label><input id="curtainNotes" placeholder="رنگ حلقه، نوع دوخت، نکته کارگاه..." oninput="updateCurtain()"></div>
+            </div>
+          </div>
+          <div class="card amount-card">
+            <div class="card-head"><div><h2>جمع دوخت و دکوری</h2></div></div>
+            <div class="mini-row"><span>دوخت و نوار</span><b class="money" id="sewCost">۰</b></div>
+            <div class="mini-row"><span>دکوری</span><b class="money" id="decorCost">۰</b></div>
+          </div>
+        </div>
+
+        <div class="subpage" id="sub-hardware">
+          <div class="card">
+            <div class="card-head"><div><h2>ریل، پایه و ادوات نصب</h2><p>ادوات هر پنجره + تنظیمات نصب کل سفارش.</p></div><span class="badge badge-ok">۳ از ۳</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>محل نصب</label>
+                <div class="segment"><button id="mountWall" class="active" onclick="setMount('دیوار')">دیواری</button><button id="mountCeil" onclick="setMount('سقف')">سقفی</button></div>
+              </div>
+              <div class="field"><label>نوع ریل</label><input id="railType" placeholder="مثلاً رویال سفید" oninput="updateHardware()"></div>
+              <div class="field"><label>قیمت متری ریل <span class="star">*</span></label><input id="railPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateHardware()"></div>
+              <div class="field"><label>ادوات نصب (گیره/هوکس)</label><input id="hardwarePrice" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateHardware()"></div>
+              <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="اختیاری" oninput="updateHardware()"></div>
+              <div class="field">
+                <label>قطعه ریل</label>
+                <select id="railPiece" onchange="updateHardware()"><option value="یک‌تکه">یک‌تکه</option><option value="دو‌تکه">دو‌تکه</option></select>
+              </div>
+              <div class="field full"><label>توضیح ریل/ادوات</label><input id="hardwareNotes" placeholder="پایه سقفی، پیچ خاص، ریل اضافه..." oninput="updateHardware()"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h2>تنظیمات نصب کل سفارش</h2><p>این موارد یک‌بار برای کل سفارش اعمال می‌شود، نه هر پنجره.</p></div></div>
+            <label class="check" style="margin-bottom:8px"><input id="oLadder" type="checkbox" onchange="updateInstall()"> چهارپایه لازم است (کل سفارش)</label>
+            <div class="compact-row">
+              <label class="check"><input id="oTransportUsual" type="checkbox" onchange="updateInstall()"> ایاب‌ذهاب معمول</label>
+              <label class="check"><input id="oTransportAgreed" type="checkbox" onchange="updateInstall()"> ایاب‌ذهاب توافقی</label>
+            </div>
+            <div class="form-grid" style="margin-top:8px">
+              <div class="field" id="transportAgreedWrap" style="display:none"><label>مبلغ ایاب‌ذهاب توافقی</label><input id="oTransportPrice" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateInstall()"></div>
+              <div class="field full"><label>لوازم و ادوات نصب کلی سفارش</label><input id="oInstallHardware" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateInstall()"></div>
+            </div>
+          </div>
+
+          <div class="card amount-card">
+            <div class="card-head"><div><h2>جمع ادوات پنجره فعال</h2><p id="clipHint">گیره و ادوات را خودت وارد کن یا خالی بگذار.</p></div></div>
+            <div class="mini-row"><span>ریل</span><b class="money" id="railCost">۰</b></div>
+            <div class="mini-row"><span>ادوات</span><b class="money" id="hardwareCost">۰</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: REVIEW -->
+    <section class="page" id="page-review">
+      <div class="page-inner">
+        <div class="card">
+          <div class="card-head"><div><h2>کد و QR یکتای سفارش</h2><p>این کد و QR فقط به همین سفارش تعلق دارد و تکرار نمی‌شود.</p></div><button class="btn btn-soft btn-small" onclick="showQR(draft.id)">بزرگ‌نمایی</button></div>
+          <div class="qr-box">
+            <div class="qr-img" id="reviewQr"></div>
+            <div class="qr-info">
+              <b id="reviewCode">—</b>
+              <span>با اسکن این QR در کارگاه یا نصب، همین سفارش باز می‌شود.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card amount-card">
+          <div class="card-head"><div><h2>جمع و تأیید سفارش</h2></div><span class="badge badge-ok">آماده ذخیره</span></div>
+          <div class="mini-row"><span>جمع پنجره‌ها</span><b class="money" id="rSubtotal">۰</b></div>
+          <div class="mini-row"><span>اجرت و لوازم نصب</span><b class="money" id="rInstallFee">۰</b></div>
+          <div class="mini-row"><span>تخفیف</span><b class="money" id="rDiscount">۰</b></div>
+          <div class="mini-row"><span>بیعانه / دریافتی</span><b class="money" id="rDeposit">۰</b></div>
+          <div class="big-money money" id="rRemain">۰ تومان</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>تسویه و تخفیف</h2><p>هیچ مقداری پیش‌فرض وارد نشده؛ فقط در صورت نیاز پر کن.</p></div></div>
+          <div class="form-grid">
+            <div class="field"><label>تخفیف، تومان</label><input id="discount" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateFinance()"></div>
+            <div class="field"><label>بیعانه، تومان</label><input id="deposit" inputmode="numeric" placeholder="در صورت نیاز" oninput="moneyInput(this);updateFinance()"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>پنجره‌های سفارش</h2><p>برای ویرایش، به مرحله اندازه یا انتخاب برگرد.</p></div><button class="btn btn-soft btn-small" onclick="goStep('measure')">ویرایش</button></div>
+          <div class="review-list" id="reviewList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>خروجی‌ها</h2><p>خروجی‌ها در صفحه جدا باز می‌شوند.</p></div></div>
+          <div class="quick-actions">
+            <button class="btn btn-soft" onclick="openOutput('invoice')">پیش‌فاکتور</button>
+            <button class="btn btn-soft" onclick="openOutput('workshop')">فرم کارگاه</button>
+            <button class="btn btn-soft" onclick="openOutput('install')">فرم نصب</button>
+            <button class="btn btn-soft" onclick="openOutput('supplier')">لیست تأمین</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="desktop-side">
+    <div class="card amount-card">
+      <div class="card-head"><div><h2>خلاصه زنده</h2><p id="sideCustomer">بدون مشتری</p></div></div>
+      <div class="big-money money" id="sideRemain">۰ تومان</div>
+      <div class="mini-row"><span>کد سفارش</span><b class="oid" id="sideCode">—</b></div>
+      <div class="mini-row"><span>پنجره فعال</span><b id="sideWindow">—</b></div>
+      <div class="mini-row"><span>جمع پنجره فعال</span><b class="money" id="sideWinTotal">۰</b></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="saveOrder()">ذخیره سفارش</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>کنترل تکمیل</h2><p id="validHint">فیلدهای لازم را کامل کن.</p></div></div>
+      <div class="mini-list" id="validList"></div>
+    </div>
+  </aside>
+
+  <footer class="bottom-bar">
+    <button class="btn btn-white" id="prevBtn" onclick="prevStep()">قبلی</button>
+    <div class="bottom-total"><span id="bottomLabel">مانده</span><b class="money" id="bottomRemain">۰ تومان</b></div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">ادامه</button>
+  </footer>
+</div>
+
+<div class="sheet-backdrop" id="ordersSheet">
+  <div class="sheet">
+    <div class="sheet-head"><h3>آرشیو سفارش‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('ordersSheet')">بستن</button></div>
+    <div class="sheet-body"><div class="orders-list" id="ordersList"></div></div>
+    <div class="sheet-foot"><button class="btn btn-primary" onclick="newOrder();closeSheet('ordersSheet')">سفارش جدید</button></div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="outputSheet">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="outputTitle">خروجی</h3><button class="btn btn-soft btn-small" onclick="closeSheet('outputSheet')">بستن</button></div>
+    <div class="sheet-body"><textarea id="outputText" readonly style="min-height:360px;direction:rtl"></textarea></div>
+    <div class="sheet-foot"><button class="btn btn-soft" onclick="copyOutput()">کپی</button><button class="btn btn-primary" onclick="printOutput()">پرینت</button></div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="qrSheet">
+  <div class="sheet">
+    <div class="sheet-head"><h3>QR سفارش</h3><button class="btn btn-soft btn-small" onclick="closeSheet('qrSheet')">بستن</button></div>
+    <div class="sheet-body"><div class="qr-center"><div class="qr-big" id="qrBig"></div><b id="qrBigCode">—</b></div></div>
+    <div class="sheet-foot"><button class="btn btn-primary" onclick="printQR()">چاپ QR</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_DRAFT='pp_parseh_v3_draft';
+const LS_ORDERS='pp_parseh_v3_orders';
+const LS_SEQ='pp_parseh_v3_seq';
+const LS_BANK='pricebank';
+
+const stepOrder=['customer','measure','choose','review'];
+const subOrder=['fabric','curtain','hardware'];
+let currentStep='customer';
+let currentSub='fabric';
+
+const statusLabels={lead:'سرنخ',measured:'اندازه‌گیری',quoted:'پیش‌فاکتور',approved:'تأیید مشتری',workshop:'کارگاه',ready_install:'آماده نصب',installed:'نصب شده',settled:'تسویه'};
+
+function $(id){return document.getElementById(id)}
+function all(sel){return Array.from(document.querySelectorAll(sel))}
+function num(v){return Number(String(v==null?'':v).replace(/,/g,'').replace(/[^\d.]/g,''))||0}
+function fmt(n){return (Math.round(Number(n)||0)).toLocaleString('en-US')}
+function saveJSON(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function readJSON(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+function moneyInput(el){const v=String(el.value||'').replace(/,/g,'').replace(/[^\d]/g,'');el.value=v?Number(v).toLocaleString('en-US'):''}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function todayFa(){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/[\u200e\u200f]/g,'')}catch(e){return ''}}
+
+/* ---------- UNIQUE CODE (never duplicated) ---------- */
+function genUniqueCode(){
+  const used=new Set(readJSON(LS_ORDERS,[]).map(o=>o.id));
+  const d=readJSON(LS_DRAFT,null);
+  if(d&&d.id) used.add(d.id);
+  let seq=Number(localStorage.getItem(LS_SEQ)||'0');
+  const yy=String(new Date().getFullYear()).slice(-2);
+  let code,guard=0;
+  do{
+    seq++;guard++;
+    const rand=Math.random().toString(36).slice(2,6).toUpperCase();
+    code='PP-'+yy+String(seq).padStart(4,'0')+'-'+rand;
+  }while(used.has(code)&&guard<9999);
+  localStorage.setItem(LS_SEQ,String(seq));
+  return code;
+}
+function qrInto(el,text,size){
+  if(!el) return;
+  el.innerHTML='';
+  try{
+    const qr=qrcode(0,'M');
+    qr.addData(text);
+    qr.make();
+    el.innerHTML=qr.createSvgTag({cellSize:size||4,margin:0,scalable:true});
+  }catch(e){el.textContent=text}
+}
+
+/* ---------- MODELS (no default numbers) ---------- */
+function defaultWindow(i){
+  return {id:uid(),room:'',title:'پنجره '+i,mode:'new',fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
+    fabric:{code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''},
+    curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',notes:''},
+    hardware:{railType:'',railPrice:'',hardwarePrice:'',clipCount:'',railPiece:'یک‌تکه',notes:''},
+    totals:{fabricMeters:0,fabricCost:0,liningCost:0,sewCost:0,decorCost:0,railCost:0,hardwareCost:0,total:0}};
+}
+function defaultDraft(){
+  return {id:genUniqueCode(),
+    customer:{name:'',phones:[''],address:'',source:'',priority:'normal',orderDate:todayFa(),deliverDate:'',status:'quoted',note:'',install:true,installFee:true},
+    install:{ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''},
+    finance:{discount:'',deposit:''},
+    active:0,windows:[defaultWindow(1)],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+}
+let draft=readJSON(LS_DRAFT,null)||defaultDraft();
+if(!draft.install) draft.install={ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''};
+if(!draft.customer.phones) draft.customer.phones=[draft.customer.phone||''];
+
+function activeWin(){
+  if(!draft.windows.length){draft.windows.push(defaultWindow(1));draft.active=0}
+  if(draft.active<0||draft.active>=draft.windows.length) draft.active=0;
+  return draft.windows[draft.active];
+}
+
+/* ---------- CALC ---------- */
+function calcDims(w){
+  const eff=num(w.run)||num(w.fit)||num(w.wall);
+  const hs=[num(w.hr),num(w.hm),num(w.hl)].filter(Boolean);
+  let h=0,hint='ارتفاع کافی وارد نشده';
+  if(hs.length===1){h=hs[0];hint='ارتفاع اجرا: '+h.toFixed(1)+' سانت'}
+  if(hs.length>=2){const min=Math.min(...hs),max=Math.max(...hs),diff=max-min;
+    if(diff>1.5){h=min+1;hint='اختلاف '+diff.toFixed(1)+' سانت؛ ملاک کمترین + ۱'}
+    else{h=hs.reduce((a,b)=>a+b,0)/hs.length;hint='اختلاف کم؛ ملاک میانگین'}}
+  return {eff,h,area:(eff/100)*(h/100),hint};
+}
+function calcWindow(w){
+  const d=calcDims(w);
+  const railM=d.eff/100;
+  const type=w.curtain.type;
+  const isArea=type==='زبرا'||type==='کرکره';
+  const chin=num(w.curtain.chin);
+  const baseQty=isArea?d.area:railM*(chin||0);
+  const fabricCost=baseQty*num(w.fabric.price);
+  const liningCost=w.fabric.liningType?(railM+.2)*num(w.fabric.liningPrice):0;
+  const sewCost=isArea?0:baseQty*num(w.curtain.sewPrice);
+  const decorCost=w.curtain.decorMode?(num(w.curtain.decorPrice)*Math.max(num(w.curtain.decorQty),0)):0;
+  const railCost=railM*num(w.hardware.railPrice);
+  const hw=num(w.hardware.hardwarePrice);
+  const repairFactor=w.mode==='repair'?.58:1;
+  const total=(fabricCost+liningCost+sewCost+decorCost+railCost+hw)*repairFactor;
+  w.totals={fabricMeters:baseQty,fabricCost,liningCost,sewCost,decorCost,railCost,hardwareCost:hw,total};
+  return w.totals;
+}
+function orderTotals(){
+  draft.windows.forEach(calcWindow);
+  const subtotal=draft.windows.reduce((s,w)=>s+num(w.totals.total),0);
+  const installFee=(draft.customer.install&&draft.customer.installFee)?subtotal*.10:0;
+  const installHardware=num(draft.install.installHardware);
+  const transport=draft.install.transportAgreed?num(draft.install.transportPrice):0;
+  const discount=num(draft.finance.discount);
+  const deposit=num(draft.finance.deposit);
+  const invoice=subtotal+installFee+installHardware+transport;
+  const remain=Math.max(invoice-discount-deposit,0);
+  return {subtotal,installFee,installHardware,transport,discount,deposit,invoice,remain};
+}
+
+/* ---------- VALIDATION (red empty / green ok) ---------- */
+function markField(el,ok){el.classList.toggle('is-empty',!ok);el.classList.toggle('is-ok',ok)}
+function validateAll(){
+  all('.req').forEach(el=>markField(el,String(el.value||'').trim()!==''));
+  // phones: first phone required -> color first phone input
+  const first=document.querySelector('#phoneList input');
+  if(first) markField(first,String(first.value||'').trim()!=='');
+  renderValidList();
+}
+function missingList(){
+  const m=[];
+  if(!draft.customer.name) m.push('نام مشتری');
+  if(!(draft.customer.phones||[]).some(p=>p.trim())) m.push('تلفن');
+  if(!draft.customer.address) m.push('آدرس');
+  if(!draft.customer.orderDate) m.push('تاریخ ثبت');
+  draft.windows.forEach((w,i)=>{
+    if(!num(w.run)&&!num(w.fit)&&!num(w.wall)) m.push('عرض پنجره '+(i+1));
+    if(!num(w.fabric.price)) m.push('قیمت پارچه پنجره '+(i+1));
+    if(!num(w.curtain.chin)) m.push('ضریب چین پنجره '+(i+1));
+    if(!num(w.curtain.sewPrice)) m.push('قیمت دوخت پنجره '+(i+1));
+    if(!num(w.hardware.railPrice)) m.push('قیمت ریل پنجره '+(i+1));
+  });
+  return m;
+}
+function renderValidList(){
+  const m=missingList();
+  const list=$('validList');
+  if(list){
+    list.innerHTML=m.length?m.slice(0,8).map(x=>`<div class="mini-row"><span>${x}</span><b class="badge badge-danger">لازم</b></div>`).join(''):'<div class="mini-row"><span>همه فیلدهای لازم کامل است</span><b class="badge badge-ok">✓</b></div>';
+  }
+  const hint=$('validHint');
+  if(hint) hint.textContent=m.length?(m.length+' مورد باقی مانده'):'آماده ذخیره';
+}
+
+/* ---------- PERSIST ---------- */
+function persist(){draft.updatedAt=new Date().toISOString();saveJSON(LS_DRAFT,draft);renderTotals();validateAll()}
+
+/* ---------- FILL ---------- */
+function fillAll(){
+  $('orderIdBadge').textContent=draft.id;
+  $('cName').value=draft.customer.name||'';
+  $('cSource').value=draft.customer.source||'';
+  $('cPriority').value=draft.customer.priority||'normal';
+  $('cAddress').value=draft.customer.address||'';
+  $('cOrderDate').value=draft.customer.orderDate||todayFa();
+  $('cDeliverDate').value=draft.customer.deliverDate||'';
+  $('cStatus').value=draft.customer.status||'quoted';
+  $('cNote').value=draft.customer.note||'';
+  $('cInstall').checked=!!draft.customer.install;
+  $('cInstallInvoice').checked=!!draft.customer.installFee;
+  renderPhones();
+  $('oLadder').checked=!!draft.install.ladder;
+  $('oTransportUsual').checked=!!draft.install.transportUsual;
+  $('oTransportAgreed').checked=!!draft.install.transportAgreed;
+  $('transportAgreedWrap').style.display=draft.install.transportAgreed?'block':'none';
+  $('oTransportPrice').value=draft.install.transportPrice?fmt(draft.install.transportPrice):'';
+  $('oInstallHardware').value=draft.install.installHardware?fmt(draft.install.installHardware):'';
+  $('discount').value=draft.finance.discount?fmt(draft.finance.discount):'';
+  $('deposit').value=draft.finance.deposit?fmt(draft.finance.deposit):'';
+  fillWindow();renderWindowTabs();renderRoomManager();renderTotals();validateAll();
+}
+function renderPhones(){
+  const box=$('phoneList');
+  const phones=draft.customer.phones.length?draft.customer.phones:[''];
+  box.innerHTML=phones.map((p,i)=>`
+    <div class="phone-row">
+      <input class="${i===0?'req':''}" inputmode="tel" placeholder="${i===0?'تلفن اصلی':'تلفن دوم'}" value="${(p||'').replace(/"/g,'&quot;')}" oninput="updatePhone(${i},this.value)">
+      ${i>0?`<button class="btn btn-danger btn-ico" onclick="removePhone(${i})">×</button>`:''}
+    </div>`).join('');
+  validateAll();
+}
+function addPhone(){
+  if(draft.customer.phones.length>=3){toast('حداکثر سه تلفن');return}
+  draft.customer.phones.push('');renderPhones();persist();
+}
+function removePhone(i){draft.customer.phones.splice(i,1);if(!draft.customer.phones.length)draft.customer.phones=[''];renderPhones();persist()}
+function updatePhone(i,v){draft.customer.phones[i]=v.trim();persist()}
+
+function fillWindow(){
+  const w=activeWin();
+  $('wRoom').value=w.room||'';$('wTitle').value=w.title||'';$('wMeasureMode').value=w.mode||'new';
+  $('wFit').value=w.fit||'';$('wRun').value=w.run||'';$('wWall').value=w.wall||'';
+  $('wHr').value=w.hr||'';$('wHm').value=w.hm||'';$('wHl').value=w.hl||'';$('wNotes').value=w.notes||'';
+  $('fCode').value=w.fabric.code||'';$('fName').value=w.fabric.name||'';$('fPrice').value=w.fabric.price?fmt(w.fabric.price):'';
+  $('liningType').value=w.fabric.liningType||'';$('liningPrice').value=w.fabric.liningPrice?fmt(w.fabric.liningPrice):'';$('liningName').value=w.fabric.liningName||'';
+  $('curtainType').value=w.curtain.type||'مینیمال';$('chin').value=w.curtain.chin||'';$('sewPrice').value=w.curtain.sewPrice?fmt(w.curtain.sewPrice):'';
+  $('decorMode').value=w.curtain.decorMode||'';$('decorPrice').value=w.curtain.decorPrice?fmt(w.curtain.decorPrice):'';$('decorQty').value=w.curtain.decorQty||'';$('curtainNotes').value=w.curtain.notes||'';
+  setMount(w.mount||'دیوار',false);
+  $('railType').value=w.hardware.railType||'';$('railPrice').value=w.hardware.railPrice?fmt(w.hardware.railPrice):'';
+  $('hardwarePrice').value=w.hardware.hardwarePrice?fmt(w.hardware.hardwarePrice):'';$('clipCount').value=w.hardware.clipCount||'';
+  $('railPiece').value=w.hardware.railPiece||'یک‌تکه';$('hardwareNotes').value=w.hardware.notes||'';
+  renderMeasurement();renderChooseTotals();validateAll();
+}
+
+/* ---------- UPDATE ---------- */
+function updateCustomer(){
+  draft.customer.name=$('cName').value.trim();
+  draft.customer.source=$('cSource').value;
+  draft.customer.priority=$('cPriority').value;
+  draft.customer.address=$('cAddress').value.trim();
+  draft.customer.orderDate=$('cOrderDate').value.trim();
+  draft.customer.deliverDate=$('cDeliverDate').value.trim();
+  draft.customer.status=$('cStatus').value;
+  draft.customer.note=$('cNote').value.trim();
+  draft.customer.install=$('cInstall').checked;
+  draft.customer.installFee=$('cInstallInvoice').checked;
+  persist();
+}
+function updateInstall(){
+  draft.install.ladder=$('oLadder').checked;
+  if($('oTransportUsual').checked&&!draft.install.transportUsual){$('oTransportAgreed').checked=false}
+  if($('oTransportAgreed').checked&&!draft.install.transportAgreed){$('oTransportUsual').checked=false}
+  draft.install.transportUsual=$('oTransportUsual').checked;
+  draft.install.transportAgreed=$('oTransportAgreed').checked;
+  $('transportAgreedWrap').style.display=draft.install.transportAgreed?'block':'none';
+  draft.install.transportPrice=num($('oTransportPrice').value);
+  draft.install.installHardware=num($('oInstallHardware').value);
+  persist();
+}
+function updateWindow(){
+  const w=activeWin();
+  w.room=$('wRoom').value.trim();w.title=$('wTitle').value.trim()||'پنجره';w.mode=$('wMeasureMode').value;
+  w.fit=$('wFit').value;w.run=$('wRun').value;w.wall=$('wWall').value;
+  w.hr=$('wHr').value;w.hm=$('wHm').value;w.hl=$('wHl').value;w.notes=$('wNotes').value.trim();
+  renderMeasurement();renderWindowTabs();renderRoomManager();persist();
+}
+function updateFabric(){
+  const w=activeWin();
+  w.fabric.code=$('fCode').value.trim();w.fabric.name=$('fName').value.trim();w.fabric.price=num($('fPrice').value);
+  w.fabric.liningType=$('liningType').value;w.fabric.liningPrice=num($('liningPrice').value);w.fabric.liningName=$('liningName').value.trim();
+  renderChooseTotals();persist();
+}
+function updateCurtain(){
+  const w=activeWin();
+  w.curtain.type=$('curtainType').value;w.curtain.chin=num($('chin').value);w.curtain.sewPrice=num($('sewPrice').value);
+  w.curtain.decorMode=$('decorMode').value;w.curtain.decorPrice=num($('decorPrice').value);w.curtain.decorQty=num($('decorQty').value);w.curtain.notes=$('curtainNotes').value.trim();
+  renderChooseTotals();persist();
+}
+function updateHardware(){
+  const w=activeWin();
+  w.hardware.railType=$('railType').value.trim();w.hardware.railPrice=num($('railPrice').value);
+  w.hardware.hardwarePrice=num($('hardwarePrice').value);w.hardware.clipCount=$('clipCount').value;
+  w.hardware.railPiece=$('railPiece').value;w.hardware.notes=$('hardwareNotes').value.trim();
+  renderChooseTotals();persist();
+}
+function updateFinance(){draft.finance.discount=num($('discount').value);draft.finance.deposit=num($('deposit').value);persist()}
+
+/* ---------- RENDER ---------- */
+function renderMeasurement(){
+  const d=calcDims(activeWin());
+  $('sWidth').textContent=d.eff?d.eff.toFixed(0):'۰';
+  $('sHeight').textContent=d.h?d.h.toFixed(1):'۰';
+  $('sArea').textContent=d.area?d.area.toFixed(2):'۰';
+  $('heightHint').textContent=d.hint;
+}
+function renderChooseTotals(){
+  const t=calcWindow(activeWin());
+  $('fabricMeters').textContent=t.fabricMeters?t.fabricMeters.toFixed(2):'۰';
+  $('fabricCost').textContent=fmt(t.fabricCost);$('liningCost').textContent=fmt(t.liningCost);
+  $('sewCost').textContent=fmt(t.sewCost);$('decorCost').textContent=fmt(t.decorCost);
+  $('railCost').textContent=fmt(t.railCost);$('hardwareCost').textContent=fmt(t.hardwareCost);
+  renderTotals();
+}
+function renderWindowTabs(){
+  $('windowTabs').innerHTML=draft.windows.map((w,i)=>`<button class="window-tab ${i===draft.active?'active':''}" onclick="selectWindow(${i})">${w.title||('پنجره '+(i+1))}</button>`).join('');
+}
+function renderRoomManager(){
+  const rooms={};
+  draft.windows.forEach((w,i)=>{const r=w.room||'بدون فضا';(rooms[r]=rooms[r]||[]).push({w,i})});
+  const names=Object.keys(rooms);
+  $('roomManager').innerHTML=names.length?names.map(rn=>`
+    <div style="margin-bottom:8px">
+      <div class="room-head"><b style="color:var(--navy)">${rn}</b><button class="btn btn-soft btn-small" onclick="addWindowToRoom('${rn.replace(/'/g,"\\'")}')">+ پنجره</button></div>
+      <div class="window-tabs" style="flex-wrap:wrap">${rooms[rn].map(({w,i})=>`<button class="window-tab ${i===draft.active?'active':''}" onclick="selectWindow(${i});goStep('measure')">${w.title||('پنجره '+(i+1))} · ${fmt(w.totals.total)}</button>`).join('')}</div>
+    </div>`).join(''):'<p style="color:var(--muted);font-size:12px;margin:4px 2px">هنوز فضایی ساخته نشده. دکمه + فضا را بزن.</p>';
+}
+function addRoomPrompt(){
+  const name=prompt('نام فضا (مثلاً سالن، خواب، آشپزخانه):','سالن');
+  if(name===null) return;
+  addWindowToRoom(name.trim()||'فضای جدید');
+}
+function addWindowToRoom(roomName){
+  const w=defaultWindow(draft.windows.length+1);
+  w.room=roomName;w.title=roomName+' '+(draft.windows.filter(x=>x.room===roomName).length+1);
+  draft.windows.push(w);draft.active=draft.windows.length-1;
+  fillWindow();renderWindowTabs();renderRoomManager();persist();toast('پنجره در '+roomName+' اضافه شد');
+}
+function selectWindow(i){draft.active=i;fillWindow();renderWindowTabs();renderRoomManager();persist()}
+function addWindow(){const w=defaultWindow(draft.windows.length+1);w.room=activeWin().room||'';draft.windows.push(w);draft.active=draft.windows.length-1;fillWindow();renderWindowTabs();renderRoomManager();persist();toast('پنجره جدید اضافه شد')}
+function removeActiveWindow(){if(draft.windows.length<=1){toast('حداقل یک پنجره باید بماند');return}if(!confirm('پنجره فعال حذف شود؟'))return;draft.windows.splice(draft.active,1);draft.active=Math.max(0,draft.active-1);fillWindow();renderWindowTabs();renderRoomManager();persist()}
+function setMount(v,save){const w=activeWin();w.mount=v;$('mountWall').classList.toggle('active',v==='دیوار');$('mountCeil').classList.toggle('active',v==='سقف');if(save!==false)updateHardware()}
+
+function renderReview(){
+  const t=orderTotals();
+  $('rSubtotal').textContent=fmt(t.subtotal);
+  $('rInstallFee').textContent=fmt(t.installFee+t.installHardware+t.transport);
+  $('rDiscount').textContent=fmt(t.discount);$('rDeposit').textContent=fmt(t.deposit);
+  $('rRemain').textContent=fmt(t.remain)+' تومان';
+  $('reviewCode').textContent=draft.id;
+  qrInto($('reviewQr'),draft.id,3);
+  $('reviewList').innerHTML=draft.windows.map((w,i)=>{calcWindow(w);const d=calcDims(w);return `<div class="review-item"><div class="review-item-top"><b>${w.title||('پنجره '+(i+1))}</b><span class="badge badge-blue money">${fmt(w.totals.total)} تومان</span></div><small>${w.room||'—'} · ${w.curtain.type||'—'} · عرض ${d.eff||'—'} · ارتفاع ${d.h?d.h.toFixed(1):'—'} · پارچه ${w.fabric.name||w.fabric.code||'—'}</small></div>`}).join('');
+}
+function renderTotals(){
+  draft.windows.forEach(calcWindow);
+  const t=orderTotals();const w=activeWin();
+  $('customerRemain').textContent=fmt(t.remain)+' تومان';
+  $('bottomRemain').textContent=fmt(t.remain)+' تومان';
+  if($('sideRemain')){
+    $('sideRemain').textContent=fmt(t.remain)+' تومان';
+    $('sideCustomer').textContent=draft.customer.name?draft.customer.name+' · '+((draft.customer.phones||[]).find(p=>p.trim())||'بدون تلفن'):'بدون مشتری';
+    $('sideCode').textContent=draft.id;
+    $('sideWindow').textContent=w.title||'پنجره';
+    $('sideWinTotal').textContent=fmt(w.totals.total||0);
+  }
+  if(currentStep==='review') renderReview();
+}
+
+/* ---------- NAV ---------- */
+function goStep(step){
+  currentStep=step;
+  all('.step-btn').forEach(b=>{b.classList.toggle('active',b.dataset.step===step);b.classList.toggle('done',stepOrder.indexOf(b.dataset.step)<stepOrder.indexOf(step))});
+  all('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+step).classList.add('active');
+  $('prevBtn').disabled=stepOrder.indexOf(step)===0;
+  $('nextBtn').textContent=step==='review'?'ذخیره':'ادامه';
+  $('bottomLabel').textContent=step==='choose'?'جمع سفارش':'مانده';
+  if(step==='review') renderReview();
+  document.querySelector('.stage').scrollTop=0;
+}
+function nextStep(){
+  if(currentStep==='review'){saveOrder();return}
+  if(currentStep==='choose'){const i=subOrder.indexOf(currentSub);if(i<subOrder.length-1){goSub(subOrder[i+1]);return}}
+  const idx=stepOrder.indexOf(currentStep);goStep(stepOrder[Math.min(idx+1,stepOrder.length-1)]);
+}
+function prevStep(){
+  if(currentStep==='choose'){const i=subOrder.indexOf(currentSub);if(i>0){goSub(subOrder[i-1]);return}}
+  const idx=stepOrder.indexOf(currentStep);goStep(stepOrder[Math.max(idx-1,0)]);
+}
+function goSub(sub){currentSub=sub;all('.subnav button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));all('.subpage').forEach(p=>p.classList.remove('active'));$('sub-'+sub).classList.add('active')}
+
+function lookupBank(){
+  const code=$('fCode').value.trim();if(!code)return;
+  const hit=readJSON(LS_BANK,[]).find(x=>String(x.code).trim()===code);
+  if(hit){$('fName').value=hit.name||'';$('fPrice').value=fmt(hit.price||0);updateFabric();toast('از بانک قیمت پر شد')}
+}
+
+/* ---------- SAVE / ARCHIVE ---------- */
+function saveOrder(){
+  const miss=missingList();
+  if(miss.length){toast('تکمیل لازم: '+miss[0]);goStep(miss[0].includes('مشتری')||miss[0].includes('تلفن')||miss[0].includes('آدرس')||miss[0].includes('تاریخ')?'customer':'choose');return}
+  updateCustomer();updateWindow();updateFabric();updateCurtain();updateHardware();updateInstall();updateFinance();
+  const orders=readJSON(LS_ORDERS,[]);
+  // guarantee unique id against archive (except when editing same id)
+  const clash=orders.some(o=>o.id===draft.id);
+  const editing=orders.findIndex(o=>o.id===draft.id);
+  const copy=JSON.parse(JSON.stringify(draft));copy.totals=orderTotals();
+  if(editing>=0) orders[editing]=copy; else orders.unshift(copy);
+  saveJSON(LS_ORDERS,orders);
+  toast('سفارش ذخیره شد · کد '+draft.id);
+}
+function newOrder(){
+  if(!confirm('سفارش جدید شروع شود؟ پیش‌نویس فعلی ذخیره می‌شود.'))return;
+  persist();
+  draft=defaultDraft();saveJSON(LS_DRAFT,draft);
+  fillAll();goStep('customer');toast('سفارش جدید · کد '+draft.id);
+}
+function openSheet(id){$(id).classList.add('show')}
+function closeSheet(id){$(id).classList.remove('show')}
+function openOrders(){
+  const list=readJSON(LS_ORDERS,[]);
+  $('ordersList').innerHTML=list.length?list.map(o=>{
+    const remain=(o.totals&&o.totals.remain!=null)?o.totals.remain:0;
+    return `<div class="order-card"><div class="order-card-top"><div><b>${o.customer.name||'بدون نام'}</b><small class="oid">${o.id}</small><small>${(o.customer.phones||[]).filter(p=>p).join(' ، ')||'بدون تلفن'} · ${statusLabels[o.customer.status]||o.customer.status}</small></div><span class="badge badge-blue money">${fmt(remain)} تومان</span></div><div class="order-actions"><button class="btn btn-soft btn-small" onclick="loadOrder('${o.id}')">ویرایش</button><button class="btn btn-white btn-small" onclick="showQR('${o.id}')">QR</button><button class="btn btn-white btn-small" onclick="openSavedOutput('${o.id}','invoice')">فاکتور</button><button class="btn btn-danger btn-small" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`;
+  }).join(''):'<div class="review-item"><b>هنوز سفارشی ذخیره نشده</b><br><small>بعد از ذخیره، سفارش‌ها اینجا دیده می‌شوند.</small></div>';
+  openSheet('ordersSheet');
+}
+function loadOrder(id){
+  const o=readJSON(LS_ORDERS,[]).find(x=>x.id===id);if(!o)return;
+  draft=o;if(!draft.install)draft.install={ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''};
+  if(!draft.customer.phones)draft.customer.phones=[draft.customer.phone||''];
+  saveJSON(LS_DRAFT,draft);fillAll();closeSheet('ordersSheet');goStep('customer');toast('سفارش باز شد');
+}
+function deleteOrder(id){if(!confirm('این سفارش حذف شود؟'))return;saveJSON(LS_ORDERS,readJSON(LS_ORDERS,[]).filter(o=>o.id!==id));openOrders();toast('حذف شد')}
+
+/* ---------- QR SHEET ---------- */
+function showQR(code){qrInto($('qrBig'),code,6);$('qrBigCode').textContent=code;openSheet('qrSheet')}
+function printQR(){
+  const w=window.open('','_blank');
+  w.document.write('<div style="text-align:center;font-family:Tahoma;padding:30px">'+$('qrBig').innerHTML+'<div style="margin-top:14px;font-size:20px;font-weight:bold;direction:ltr">'+$('qrBigCode').textContent+'</div></div>');
+  w.document.close();w.print();
+}
+
+/* ---------- OUTPUTS ---------- */
+function outputText(type,o){
+  o.windows.forEach(calcWindow);
+  const totals=(o.id===draft.id)?orderTotals():(o.totals||{});
+  const phones=(o.customer.phones||[]).filter(p=>p).join(' ، ')||'—';
+  let L=[];
+  L.push('پرده پارسه');
+  L.push('کد سفارش: '+o.id);
+  L.push('مشتری: '+(o.customer.name||'—')+'   تلفن: '+phones);
+  L.push('آدرس: '+(o.customer.address||'—'));
+  if(type!=='invoice') L.push('تاریخ ثبت: '+(o.customer.orderDate||'—')+'   تاریخ تحویل: '+(o.customer.deliverDate||'—'));
+  else L.push('تاریخ ثبت: '+(o.customer.orderDate||'—'));
+  L.push('========================================');
+  if(type==='invoice'){
+    o.windows.forEach((w,i)=>{const d=calcDims(w);L.push(`${i+1}) ${w.title||'پنجره'} [${w.curtain.type}] — ${w.room||'—'}`);L.push(`عرض اجرا: ${d.eff||'—'} | ارتفاع اجرا: ${d.h?d.h.toFixed(1):'—'} | پارچه: ${w.fabric.name||w.fabric.code||'—'}`);L.push(`جمع پنجره: ${fmt(w.totals.total)} تومان`)});
+    L.push('========================================');
+    L.push('جمع پنجره‌ها: '+fmt(totals.subtotal||0));
+    L.push('اجرت و لوازم نصب: '+fmt((totals.installFee||0)+(totals.installHardware||0)+(totals.transport||0)));
+    if(totals.discount) L.push('تخفیف: '+fmt(totals.discount));
+    if(totals.deposit) L.push('بیعانه: '+fmt(totals.deposit));
+    L.push('مانده قابل پرداخت: '+fmt(totals.remain||0)+' تومان');
+    L.push('لطفاً پیش از نصب نسبت به تسویه حساب اقدام بفرمایید.');
+  }
+  if(type==='workshop'){
+    o.windows.forEach((w,i)=>{L.push(`${i+1}) ${w.title||'پنجره'} — ${w.room||'—'} — ${w.curtain.type}`);L.push(`پارچه: ${w.fabric.name||'—'} | کد: ${w.fabric.code||'—'} | متراژ: ${(w.totals.fabricMeters||0).toFixed(2)}`);L.push(`دوخت: ${fmt(w.totals.sewCost)} | دکوری: ${w.curtain.decorMode||'ندارد'} | توضیح: ${w.curtain.notes||'—'}`)});
+  }
+  if(type==='install'){
+    L.push('نصب دارد: '+(o.customer.install?'بله':'خیر'));
+    L.push('چهارپایه: '+(o.install&&o.install.ladder?'لازم است':'لازم نیست'));
+    if(o.install&&o.install.transportUsual) L.push('ایاب‌ذهاب: معمول');
+    if(o.install&&o.install.transportAgreed) L.push('ایاب‌ذهاب توافقی: '+fmt(o.install.transportPrice));
+    o.windows.forEach((w,i)=>{const d=calcDims(w);L.push(`${i+1}) ${w.title||'پنجره'} | پایه: ${w.mount||'دیوار'} | عرض ${d.eff||'—'} | ریل ${w.hardware.railType||'—'} | ادوات ${fmt(w.totals.hardwareCost)}`)});
+  }
+  if(type==='supplier'){
+    o.windows.forEach((w,i)=>{
+      if(w.fabric.name||w.fabric.code){
+        L.push(`${i+1}) پارچه: ${w.fabric.name||'—'} | کد ${w.fabric.code||'—'} | مقدار ${(w.totals.fabricMeters||0).toFixed(2)} متر`);
+      }
+      if(w.fabric.liningType){
+        L.push(`آستری: ${w.fabric.liningName||w.fabric.liningType} | مقدار ${((calcDims(w).eff/100)+.2).toFixed(2)} متر`);
+      }
+      if(w.hardware.railType){
+        L.push(`ریل: ${w.hardware.railType} | طول ${((calcDims(w).eff||0)/100).toFixed(2)} متر`);
+      }
+    });
+  }
+  return L.join('\n');
+}
+
+function openOutput(type){
+  const title={
+    invoice:'پیش‌فاکتور',
+    workshop:'فرم کارگاه',
+    install:'فرم نصب',
+    supplier:'لیست تأمین'
+  }[type]||'خروجی';
+  $('outputTitle').textContent=title;
+  $('outputText').value=outputText(type,draft);
+  openSheet('outputSheet');
+}
+
+function openSavedOutput(id,type){
+  const o=readJSON(LS_ORDERS,[]).find(x=>x.id===id);
+  if(!o)return;
+  $('outputTitle').textContent={
+    invoice:'پیش‌فاکتور',
+    workshop:'فرم کارگاه',
+    install:'فرم نصب',
+    supplier:'لیست تأمین'
+  }[type]||'خروجی';
+  $('outputText').value=outputText(type,o);
+  closeSheet('ordersSheet');
+  openSheet('outputSheet');
+}
+
+async function copyOutput(){
+  const text=$('outputText').value;
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('متن خروجی کپی شد');
+  }catch(e){
+    $('outputText').select();
+    document.execCommand('copy');
+    toast('متن خروجی کپی شد');
+  }
+}
+
+function printOutput(){
+  const text=$('outputText').value.replace(/[<>&]/g,s=>({
+    '<':'&lt;',
+    '>':'&gt;',
+    '&':'&amp;'
+  }[s]));
+  const w=window.open('','_blank');
+  if(!w){
+    toast('اجازه باز شدن پنجره چاپ داده نشد');
+    return;
+  }
+  w.document.write(`<!doctype html>
+  <html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <title>${$('outputTitle').textContent}</title>
+    <style>
+      body{font-family:Tahoma,Arial,sans-serif;direction:rtl;padding:24px;color:#182635}
+      pre{font:14px/2 Tahoma,Arial,sans-serif;white-space:pre-wrap;margin:0}
+    </style>
+  </head>
+  <body><pre>${text}</pre></body>
+  </html>`);
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
+/* ---------- STRONGER UNIQUENESS AND FIELD CHECKS ---------- */
+function secureToken(){
+  try{
+    const bytes=new Uint8Array(5);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes,b=>b.toString(36).padStart(2,'0')).join('').slice(0,8).toUpperCase();
+  }catch(e){
+    return (Date.now().toString(36)+Math.random().toString(36).slice(2,7)).slice(-8).toUpperCase();
+  }
+}
+
+function genUniqueCode(){
+  const orders=readJSON(LS_ORDERS,[]);
+  const used=new Set(orders.map(o=>o&&o.id).filter(Boolean));
+  const existingDraft=readJSON(LS_DRAFT,null);
+  if(existingDraft&&existingDraft.id)used.add(existingDraft.id);
+
+  let seq=Number(localStorage.getItem(LS_SEQ)||'0');
+  const year=String(new Date().getFullYear()).slice(-2);
+  let code='';
+  let guard=0;
+
+  do{
+    seq++;
+    guard++;
+    code=`PP-${year}-${String(seq).padStart(6,'0')}-${secureToken()}`;
+  }while(used.has(code)&&guard<10000);
+
+  if(used.has(code)){
+    code=`PP-${year}-${Date.now().toString(36).toUpperCase()}-${secureToken()}`;
+  }
+
+  localStorage.setItem(LS_SEQ,String(seq));
+  return code;
+}
+
+function normalDigits(value){
+  return String(value||'')
+    .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+function validPhone(value){
+  const digits=normalDigits(value).replace(/\D/g,'');
+  return digits.length>=8&&digits.length<=13;
+}
+
+function validDateValue(value){
+  const v=normalDigits(value).trim();
+  return /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(v);
+}
+
+function validateAll(){
+  const textRules={
+    cName:v=>v.trim().length>=2,
+    cAddress:v=>v.trim().length>=5,
+    cOrderDate:v=>validDateValue(v),
+    wRun:v=>num(v)>0,
+    fPrice:v=>num(v)>0,
+    chin:v=>num(v)>0,
+    sewPrice:v=>num(v)>0,
+    railPrice:v=>num(v)>0
+  };
+
+  all('.req').forEach(el=>{
+    const rule=textRules[el.id];
+    const ok=rule?rule(el.value):String(el.value||'').trim()!=='';
+    markField(el,ok);
+  });
+
+  const phoneInputs=all('#phoneList input');
+  phoneInputs.forEach((el,i)=>{
+    const value=el.value.trim();
+    const ok=i===0?validPhone(value):(!value||validPhone(value));
+    if(i===0||value)markField(el,ok);
+    else{
+      el.classList.remove('is-empty');
+      el.classList.remove('is-ok');
+    }
+  });
+
+  renderValidList();
+}
+
+function missingList(){
+  const missing=[];
+
+  if(String(draft.customer.name||'').trim().length<2)missing.push('نام مشتری');
+  if(!validPhone((draft.customer.phones||[])[0]))missing.push('تلفن اصلی معتبر');
+  if(String(draft.customer.address||'').trim().length<5)missing.push('آدرس محل نصب');
+  if(!validDateValue(draft.customer.orderDate))missing.push('تاریخ ثبت');
+
+  (draft.customer.phones||[]).slice(1).forEach((phone,i)=>{
+    if(phone&&!validPhone(phone))missing.push('تلفن '+(i+2)+' معتبر');
+  });
+
+  draft.windows.forEach((w,i)=>{
+    const label=w.title||('پنجره '+(i+1));
+    if(!num(w.run))missing.push('عرض اجرای '+label);
+    if(!num(w.fabric.price))missing.push('قیمت پارچه '+label);
+
+    if(w.curtain.type!=='زبرا'&&w.curtain.type!=='کرکره'){
+      if(!num(w.curtain.chin))missing.push('ضریب چین '+label);
+      if(!num(w.curtain.sewPrice))missing.push('قیمت دوخت '+label);
+    }
+
+    if(!num(w.hardware.railPrice))missing.push('قیمت ریل '+label);
+  });
+
+  return missing;
+}
+
+/* فقط تلفن دوم؛ بیش از دو شماره در این جریان ثبت نمی‌شود */
+function addPhone(){
+  if(draft.customer.phones.length>=2){
+    toast('تلفن دوم قبلاً اضافه شده است');
+    return;
+  }
+  draft.customer.phones.push('');
+  renderPhones();
+  persist();
+  const inputs=all('#phoneList input');
+  if(inputs[1])inputs[1].focus();
+}
+
+/* ---------- DATA INTEGRITY ---------- */
+function repairDuplicateOrderCodes(){
+  const orders=readJSON(LS_ORDERS,[]);
+  if(!orders.length)return;
+
+  const seen=new Set();
+  let changed=false;
+
+  orders.forEach(order=>{
+    if(!order.id||seen.has(order.id)){
+      order.id=genUniqueCode();
+      changed=true;
+    }
+    seen.add(order.id);
+  });
+
+  if(changed){
+    saveJSON(LS_ORDERS,orders);
+    toast('کدهای تکراری آرشیو به‌صورت خودکار اصلاح شدند');
+  }
+}
+
+function ensureDraftCode(){
+  if(!draft.id){
+    draft.id=genUniqueCode();
+    saveJSON(LS_DRAFT,draft);
+    return;
+  }
+
+  const archived=readJSON(LS_ORDERS,[]);
+  const duplicateCount=archived.filter(o=>o.id===draft.id).length;
+
+  if(duplicateCount>1){
+    draft.id=genUniqueCode();
+    saveJSON(LS_DRAFT,draft);
+  }
+}
+
+/* ---------- INITIALISE ---------- */
+function init(){
+  repairDuplicateOrderCodes();
+  ensureDraftCode();
+
+  if(!draft.customer)draft.customer={};
+  if(!Array.isArray(draft.customer.phones)){
+    draft.customer.phones=[draft.customer.phone||''];
+  }
+  if(!draft.customer.phones.length)draft.customer.phones=[''];
+
+  if(!draft.install){
+    draft.install={
+      ladder:false,
+      transportUsual:false,
+      transportAgreed:false,
+      transportPrice:'',
+      installHardware:''
+    };
+  }
+
+  if(!draft.finance){
+    draft.finance={discount:'',deposit:''};
+  }
+
+  if(!Array.isArray(draft.windows)||!draft.windows.length){
+    draft.windows=[defaultWindow(1)];
+    draft.active=0;
+  }
+
+  draft.windows.forEach((w,i)=>{
+    if(!w.fabric)w.fabric={code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''};
+    if(!w.curtain)w.curtain={type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',notes:''};
+    if(!w.hardware)w.hardware={railType:'',railPrice:'',hardwarePrice:'',clipCount:'',railPiece:'یک‌تکه',notes:''};
+
+    /* پاک‌سازی اعداد پیش‌فرض نسخه آزمایشی قبلی */
+    if(w.__defaultsCleared!==true){
+      const knownDefaults=[150000,250000,300000,500000,600000,700000,850000];
+      if(knownDefaults.includes(Number(w.fabric.price)))w.fabric.price='';
+      if(knownDefaults.includes(Number(w.fabric.liningPrice)))w.fabric.liningPrice='';
+      if(knownDefaults.includes(Number(w.curtain.sewPrice)))w.curtain.sewPrice='';
+      if(knownDefaults.includes(Number(w.curtain.decorPrice)))w.curtain.decorPrice='';
+      if(knownDefaults.includes(Number(w.hardware.railPrice)))w.hardware.railPrice='';
+      if(knownDefaults.includes(Number(w.hardware.hardwarePrice)))w.hardware.hardwarePrice='';
+
+      if(Number(w.curtain.chin)===3&&
+         !w.fabric.code&&!w.fabric.name&&!num(w.fit)&&!num(w.run)&&!num(w.wall)){
+        w.curtain.chin='';
+      }
+
+      w.__defaultsCleared=true;
+    }
+
+    if(!w.id)w.id=uid();
+    if(w.title==null)w.title='';
+    if(w.room==null)w.room='';
+  });
+
+  saveJSON(LS_DRAFT,draft);
+  fillAll();
+  goStep('customer');
+  renderReview();
+  validateAll();
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
