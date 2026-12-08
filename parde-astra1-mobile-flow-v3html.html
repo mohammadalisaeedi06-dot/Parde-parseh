@@ -190,6 +190,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 .delete-window-btn{width:32px;height:32px;min-height:32px;flex:0 0 32px;padding:0;border-radius:50%;font-size:14px;opacity:.78}
 .delete-window-btn:disabled{opacity:.25;cursor:not-allowed}
 .phone-add-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;font-size:21px;line-height:1;vertical-align:middle}
+.customer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.install-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.install-controls .field{min-width:0}
+.install-controls .field.full{grid-column:1/-1}
+.install-controls .segment button:disabled{background:#eef0f2;color:#98a1aa;opacity:.65;cursor:not-allowed}
+.check.is-disabled{opacity:.48;cursor:not-allowed}
+.check input:disabled{cursor:not-allowed}
+@media (max-width:520px){.install-controls{grid-template-columns:1fr}}
 .confirm-backdrop{position:fixed;inset:0;z-index:90;background:rgba(11,18,28,.62);display:none;align-items:center;justify-content:center;padding:18px}
 .confirm-backdrop.show{display:flex}
 .confirm-dialog{width:min(420px,100%);background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.3);padding:18px}
@@ -298,7 +306,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
             <span class="badge badge-blue oid" id="orderIdBadge">—</span>
           </div>
 
-          <div class="form-grid">
+          <div class="form-grid customer-grid">
             <div class="field">
               <label>نام مشتری <span class="star">*</span></label>
               <input id="cName" class="req" placeholder="مثلاً آقای سعیدی" oninput="updateCustomer()">
@@ -325,10 +333,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
               </select>
             </div>
 
-            <div class="field full">
-              <label>تلفن‌ها <span class="star">*</span></label>
+            <div class="field">
+              <label>تلفن <span class="star">*</span></label>
               <div id="phoneList"></div>
-              <button class="btn btn-soft phone-add-btn" onclick="addPhone()" aria-label="افزودن تلفن دوم" title="افزودن تلفن دوم">+</button>
             </div>
 
             <div class="field full">
@@ -364,9 +371,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
             </div>
           </div>
 
-          <div class="compact-row" style="margin-top:4px">
-            <label class="check"><input id="cInstall" type="checkbox" checked onchange="updateCustomer()"> نصب دارد</label>
-            <label class="check"><input id="cInstallInvoice" type="checkbox" checked onchange="updateCustomer()"> اجرت نصب ۱۰٪ لحاظ شود</label>
+          <div class="install-controls">
+            <div class="field">
+              <label>وضعیت سفارش</label>
+              <div class="segment">
+                <button type="button" id="installHasBtn" class="active" onclick="setInstallStatus(true)">نصب دارد</button>
+                <button type="button" id="installDeliveryBtn" onclick="setInstallStatus(false)">تحویلی</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>نحوه محاسبه اجرت نصب</label>
+              <div class="segment">
+                <button type="button" id="installAgreedBtn" onclick="setInstallFeeMode('agreed')">نصب توافقی</button>
+                <button type="button" id="installPercentBtn" class="active" onclick="setInstallFeeMode('percent')">نصب ۱۰٪ اضافه</button>
+              </div>
+            </div>
+            <div class="field full" id="installFeeAgreedWrap" style="display:none">
+              <label>مبلغ توافقی اجرت نصب، تومان</label>
+              <input id="cInstallFeeAmount" inputmode="numeric" placeholder="مبلغ توافق‌شده را وارد کن" oninput="moneyInput(this);updateCustomer()">
+            </div>
           </div>
         </div>
 
@@ -721,7 +744,7 @@ function defaultWindow(i){
 }
 function defaultDraft(){
   return {id:genUniqueCode(),
-    customer:{name:'',phones:[''],address:'',source:'',priority:'normal',orderDate:todayFa(),deliverDate:'',status:'quoted',note:'',install:true,installFee:true},
+    customer:{name:'',phones:[''],address:'',source:'',priority:'normal',orderDate:todayFa(),deliverDate:'',status:'quoted',note:'',install:true,installFee:true,installFeeMode:'percent',installFeeAmount:''},
     install:{ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''},
     finance:{discount:'',deposit:''},
     active:0,windows:[defaultWindow(1)],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
@@ -768,9 +791,11 @@ function calcWindow(w){
 function orderTotals(){
   draft.windows.forEach(calcWindow);
   const subtotal=draft.windows.reduce((s,w)=>s+num(w.totals.total),0);
-  const installFee=(draft.customer.install&&draft.customer.installFee)?subtotal*.10:0;
-  const installHardware=num(draft.install.installHardware);
-  const transport=draft.install.transportAgreed?num(draft.install.transportPrice):0;
+  const hasInstall=!!draft.customer.install;
+  const installMode=draft.customer.installFeeMode||(draft.customer.installFee?'percent':'agreed');
+  const installFee=!hasInstall?0:(installMode==='percent'?subtotal*.10:num(draft.customer.installFeeAmount));
+  const installHardware=hasInstall?num(draft.install.installHardware):0;
+  const transport=hasInstall&&draft.install.transportAgreed?num(draft.install.transportPrice):0;
   const discount=num(draft.finance.discount);
   const deposit=num(draft.finance.deposit);
   const invoice=subtotal+installFee+installHardware+transport;
@@ -817,6 +842,9 @@ function persist(){draft.updatedAt=new Date().toISOString();saveJSON(LS_DRAFT,dr
 
 /* ---------- FILL ---------- */
 function fillAll(){
+  migrateExtraPhonesToNotes();
+  if(!draft.customer.installFeeMode)draft.customer.installFeeMode=draft.customer.installFee===false?'agreed':'percent';
+  if(draft.customer.installFeeAmount==null)draft.customer.installFeeAmount='';
   $('orderIdBadge').textContent=draft.id;
   $('cName').value=draft.customer.name||'';
   $('cSource').value=draft.customer.source||'';
@@ -826,8 +854,7 @@ function fillAll(){
   $('cDeliverDate').value=draft.customer.deliverDate||'';
   $('cStatus').value=draft.customer.status||'quoted';
   $('cNote').value=draft.customer.note||'';
-  $('cInstall').checked=!!draft.customer.install;
-  $('cInstallInvoice').checked=!!draft.customer.installFee;
+  $('cInstallFeeAmount').value=draft.customer.installFeeAmount?fmt(draft.customer.installFeeAmount):'';
   renderPhones();
   $('oLadder').checked=!!draft.install.ladder;
   $('oTransportUsual').checked=!!draft.install.transportUsual;
@@ -835,18 +862,26 @@ function fillAll(){
   $('transportAgreedWrap').style.display=draft.install.transportAgreed?'block':'none';
   $('oTransportPrice').value=draft.install.transportPrice?fmt(draft.install.transportPrice):'';
   $('oInstallHardware').value=draft.install.installHardware?fmt(draft.install.installHardware):'';
+  renderInstallControls();
   $('discount').value=draft.finance.discount?fmt(draft.finance.discount):'';
   $('deposit').value=draft.finance.deposit?fmt(draft.finance.deposit):'';
   fillWindow();renderWindowTabs();renderRoomManager();renderTotals();validateAll();
 }
+function migrateExtraPhonesToNotes(){
+  if(!draft.customer||!Array.isArray(draft.customer.phones))draft.customer.phones=[''];
+  if(!draft.customer.phones.length)draft.customer.phones=[''];
+  const extras=draft.customer.phones.slice(1).map(x=>String(x||'').trim()).filter(Boolean);
+  if(extras.length){
+    const line='شماره‌های قبلی: '+extras.join('، ');
+    const note=String(draft.customer.note||'').trim();
+    if(!note.includes(line))draft.customer.note=note?note+'\n'+line:line;
+  }
+  draft.customer.phones=[String(draft.customer.phones[0]||'')];
+}
 function renderPhones(){
   const box=$('phoneList');
-  const phones=draft.customer.phones.length?draft.customer.phones:[''];
-  box.innerHTML=phones.map((p,i)=>`
-    <div class="phone-row">
-      <input class="${i===0?'req':''}" inputmode="tel" placeholder="${i===0?'تلفن اصلی':'تلفن دوم'}" value="${(p||'').replace(/"/g,'&quot;')}" oninput="updatePhone(${i},this.value)">
-      ${i>0?`<button class="btn btn-danger btn-ico" onclick="removePhone(${i})">×</button>`:''}
-    </div>`).join('');
+  const phone=(draft.customer.phones&&draft.customer.phones[0])||'';
+  box.innerHTML=`<div class="phone-row"><input class="req" inputmode="tel" placeholder="شماره تماس اصلی" value="${escapeHTML(phone)}" oninput="updatePhone(0,this.value)"></div>`;
   validateAll();
 }
 function addPhone(){
@@ -874,27 +909,94 @@ function fillWindow(){
 
 /* ---------- UPDATE ---------- */
 function updateCustomer(){
+  const previousStatus=draft.customer.status||'quoted';
+  const selectedStatus=$('cStatus').value;
   draft.customer.name=$('cName').value.trim();
   draft.customer.source=$('cSource').value;
   draft.customer.priority=$('cPriority').value;
   draft.customer.address=$('cAddress').value.trim();
   draft.customer.orderDate=$('cOrderDate').value.trim();
   draft.customer.deliverDate=$('cDeliverDate').value.trim();
-  draft.customer.status=$('cStatus').value;
+  draft.customer.status=selectedStatus;
   draft.customer.note=$('cNote').value.trim();
-  draft.customer.install=$('cInstall').checked;
-  draft.customer.installFee=$('cInstallInvoice').checked;
+  draft.customer.installFeeMode=draft.customer.installFeeMode||(draft.customer.installFee?'percent':'agreed');
+  draft.customer.installFee=draft.customer.installFeeMode==='percent';
+  draft.customer.installFeeAmount=num($('cInstallFeeAmount').value);
+  const finalStatuses=['approved','workshop','ready_install','installed','settled'];
+  if(selectedStatus!==previousStatus&&finalStatuses.includes(selectedStatus)){
+    const pending=missingList();
+    if(pending.length){
+      alert('پیش از نهایی‌کردن وضعیت سفارش، این موارد را تکمیل کن:\n\n'+pending.map((x,i)=>(i+1)+'. '+x).join('\n'));
+      draft.customer.status=previousStatus;
+      $('cStatus').value=previousStatus;
+    }
+  }
+  renderInstallControls();
   persist();
 }
+function renderInstallControls(){
+  const hasInstall=!!draft.customer.install;
+  const mode=draft.customer.installFeeMode||(draft.customer.installFee?'percent':'agreed');
+  $('installHasBtn').classList.toggle('active',hasInstall);
+  $('installDeliveryBtn').classList.toggle('active',!hasInstall);
+  $('installAgreedBtn').classList.toggle('active',mode==='agreed');
+  $('installPercentBtn').classList.toggle('active',mode==='percent');
+  $('installAgreedBtn').disabled=!hasInstall;
+  $('installPercentBtn').disabled=!hasInstall;
+  $('installFeeAgreedWrap').style.display=hasInstall&&mode==='agreed'?'block':'none';
+  $('cInstallFeeAmount').disabled=!hasInstall||mode!=='agreed';
+  const ids=['oLadder','oTransportUsual','oTransportAgreed'];
+  ids.forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.disabled=!hasInstall;
+    const wrap=el.closest('.check');
+    if(wrap)wrap.classList.toggle('is-disabled',!hasInstall);
+  });
+  $('oTransportPrice').disabled=!hasInstall||!draft.install.transportAgreed;
+  $('oInstallHardware').disabled=!hasInstall;
+  $('transportAgreedWrap').style.display=hasInstall&&draft.install.transportAgreed?'block':'none';
+}
+function setInstallStatus(hasInstall){
+  draft.customer.install=!!hasInstall;
+  if(!hasInstall){
+    draft.install.ladder=false;
+    draft.install.transportUsual=false;
+    draft.install.transportAgreed=false;
+    draft.install.transportPrice='';
+    draft.install.installHardware='';
+    $('oLadder').checked=false;
+    $('oTransportUsual').checked=false;
+    $('oTransportAgreed').checked=false;
+    $('oTransportPrice').value='';
+    $('oInstallHardware').value='';
+  }
+  renderInstallControls();
+  updateCustomer();
+  updateInstall();
+}
+function setInstallFeeMode(mode){
+  if(!draft.customer.install){toast('برای سفارش تحویلی، اجرت نصب غیرفعال است');return;}
+  draft.customer.installFeeMode=mode==='agreed'?'agreed':'percent';
+  draft.customer.installFee=draft.customer.installFeeMode==='percent';
+  renderInstallControls();
+  updateCustomer();
+}
 function updateInstall(){
-  draft.install.ladder=$('oLadder').checked;
-  if($('oTransportUsual').checked&&!draft.install.transportUsual){$('oTransportAgreed').checked=false}
-  if($('oTransportAgreed').checked&&!draft.install.transportAgreed){$('oTransportUsual').checked=false}
-  draft.install.transportUsual=$('oTransportUsual').checked;
-  draft.install.transportAgreed=$('oTransportAgreed').checked;
-  $('transportAgreedWrap').style.display=draft.install.transportAgreed?'block':'none';
-  draft.install.transportPrice=num($('oTransportPrice').value);
-  draft.install.installHardware=num($('oInstallHardware').value);
+  const hasInstall=!!draft.customer.install;
+  draft.install.ladder=hasInstall&&$('oLadder').checked;
+  if(!hasInstall){
+    $('oTransportUsual').checked=false;
+    $('oTransportAgreed').checked=false;
+    $('oTransportPrice').value='';
+    $('oInstallHardware').value='';
+  }
+  if($('oTransportUsual').checked&&!draft.install.transportUsual)$('oTransportAgreed').checked=false;
+  if($('oTransportAgreed').checked&&!draft.install.transportAgreed)$('oTransportUsual').checked=false;
+  draft.install.transportUsual=hasInstall&&$('oTransportUsual').checked;
+  draft.install.transportAgreed=hasInstall&&$('oTransportAgreed').checked;
+  draft.install.transportPrice=hasInstall?num($('oTransportPrice').value):0;
+  draft.install.installHardware=hasInstall?num($('oInstallHardware').value):0;
+  renderInstallControls();
   persist();
 }
 function updateWindow(){
@@ -1041,7 +1143,24 @@ function renderTotals(){
 }
 
 /* ---------- NAV ---------- */
-function goStep(step){
+function missingForStep(step){
+  if(step==='customer')return customerMissingList();
+  if(step==='measure')return draft.windows.flatMap(w=>windowMeasureMissingList(w));
+  if(step==='choose')return draft.windows.flatMap(w=>windowChoiceMissingList(w));
+  return missingList();
+}
+function missingForSub(sub){
+  const allMissing=draft.windows.flatMap(w=>windowChoiceMissingList(w));
+  if(sub==='fabric')return allMissing.filter(x=>x.includes('پارچه')||x.includes('آستری'));
+  if(sub==='curtain')return allMissing.filter(x=>x.includes('چین')||x.includes('دوخت')||x.includes('دکوری'));
+  return allMissing.filter(x=>x.includes('ریل'));
+}
+function warnMissing(title,items){
+  if(!items.length)return;
+  alert('هشدار تکمیل اطلاعات · '+title+'\n\n'+items.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\nاطلاعات ناقص قرمز باقی می‌مانند.');
+}
+function goStep(step,suppressWarning){
+  if(!suppressWarning&&step!==currentStep)warnMissing('خروج از مرحله '+({customer:'مشتری',measure:'اندازه',choose:'انتخاب',review:'تأیید'}[currentStep]||currentStep),missingForStep(currentStep));
   currentStep=step;
   all('.step-btn').forEach(b=>b.classList.toggle('active',b.dataset.step===step));
   all('.page').forEach(p=>p.classList.remove('active'));
@@ -1062,7 +1181,10 @@ function prevStep(){
   if(currentStep==='choose'){const i=subOrder.indexOf(currentSub);if(i>0){goSub(subOrder[i-1]);return}}
   const idx=stepOrder.indexOf(currentStep);goStep(stepOrder[Math.max(idx-1,0)]);
 }
-function goSub(sub){currentSub=sub;all('.subnav button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));all('.subpage').forEach(p=>p.classList.remove('active'));$('sub-'+sub).classList.add('active')}
+function goSub(sub,suppressWarning){
+  if(!suppressWarning&&currentStep==='choose'&&sub!==currentSub)warnMissing('خروج از بخش '+({fabric:'پرده',curtain:'دکوری',hardware:'لوازم'}[currentSub]||currentSub),missingForSub(currentSub));
+  currentSub=sub;all('.subnav button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));all('.subpage').forEach(p=>p.classList.remove('active'));$('sub-'+sub).classList.add('active');validateAll();
+}
 
 
 function lookupBank(){
@@ -1250,15 +1372,15 @@ function stopProductScanner(){
 
 /* ---------- SAVE / ARCHIVE ---------- */
 function saveOrder(){
+  updateCustomer();updateWindow();updateFabric();updateCurtain();updateHardware();updateInstall();updateFinance();
   const miss=missingList();
   if(miss.length){
-    toast('تکمیل لازم: '+miss[0]);
+    alert('سفارش هنوز آماده ذخیره نهایی نیست. موارد زیر را تکمیل کن:\n\n'+miss.map((x,i)=>(i+1)+'. '+x).join('\n'));
     const target=stepForMissing(miss[0]);
-    goStep(target);
-    if(target==='choose')goSub(subForMissing(miss[0]));
+    goStep(target,true);
+    if(target==='choose')goSub(subForMissing(miss[0]),true);
     return;
   }
-  updateCustomer();updateWindow();updateFabric();updateCurtain();updateHardware();updateInstall();updateFinance();
   const orders=readJSON(LS_ORDERS,[]);
   // guarantee unique id against archive (except when editing same id)
   const clash=orders.some(o=>o.id===draft.id);
@@ -1269,7 +1391,9 @@ function saveOrder(){
   toast('سفارش ذخیره شد · کد '+draft.id);
 }
 function newOrder(){
-  if(!confirm('سفارش جدید شروع شود؟ پیش‌نویس فعلی ذخیره می‌شود.'))return;
+  const pending=missingList();
+  const warning=pending.length?'\n\nهشدار: سفارش فعلی '+pending.length+' مورد ناقص دارد. پیش‌نویس ناقص ذخیره می‌شود و موارد زیر تکمیل نشده‌اند:\n'+pending.slice(0,10).map((x,i)=>(i+1)+'. '+x).join('\n')+(pending.length>10?'\nو موارد بیشتر...':''):'';
+  if(!confirm('سفارش جدید شروع شود؟ پیش‌نویس فعلی ذخیره می‌شود.'+warning))return;
   persist();
   draft=defaultDraft();saveJSON(LS_DRAFT,draft);
   fillAll();goStep('customer');toast('سفارش جدید · کد '+draft.id);
@@ -1473,9 +1597,6 @@ function customerMissingList(){
   if(!validPhone((draft.customer.phones||[])[0]))missing.push('تلفن اصلی معتبر');
   if(String(draft.customer.address||'').trim().length<5)missing.push('آدرس محل نصب');
   if(!validDateValue(draft.customer.orderDate))missing.push('تاریخ ثبت');
-  (draft.customer.phones||[]).slice(1).forEach((phone,i)=>{
-    if(String(phone||'').trim()&&!validPhone(phone))missing.push('تلفن '+(i+2)+' معتبر');
-  });
   return missing;
 }
 function windowMeasureMissingList(w){
@@ -1531,23 +1652,18 @@ function validateAll(){
   setOptionalFieldState('cAddress',true,String(draft.customer.address||'').trim().length>=5);
   setOptionalFieldState('cOrderDate',true,validDateValue(draft.customer.orderDate));
 
-  const phoneInputs=all('#phoneList input');
-  phoneInputs.forEach((el,i)=>{
-    const value=(draft.customer.phones||[])[i]||'';
-    const required=i===0||!!String(value).trim();
-    setOptionalFieldStateForElement(el,required, i===0?validPhone(value):validPhone(value));
-  });
+  const phoneInput=$('#phoneList input');
+  if(phoneInput)markField(phoneInput,validPhone((draft.customer.phones||[])[0]||''));
 
   const w=activeWin();
   setOptionalFieldState('wRun',true,num(w.run)>0);
   const heightIds=['wHr','wHm','wHl'];
   const hasHeight=heightIds.some(id=>num($(id)?.value)>0);
-  if(!hasHeight)heightIds.forEach(id=>setOptionalFieldState(id,true,false));
-  else heightIds.forEach(id=>{
-    const el=$(id);
-    if(!el)return;
-    const hasValue=num(el.value)>0;
-    setOptionalFieldState(id,hasValue,hasValue);
+  heightIds.forEach(id=>{
+    const el=$(id);if(!el)return;
+    if(!hasHeight)markField(el,false);
+    else if(num(el.value)>0)markField(el,true);
+    else el.classList.remove('is-empty','is-ok');
   });
 
   setOptionalFieldState('fPrice',true,num(w.fabric.price)>0);
@@ -1559,6 +1675,7 @@ function validateAll(){
   setOptionalFieldState('decorPrice',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorPrice)>0);
   setOptionalFieldState('decorQty',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorQty)>0);
 
+  renderInstallControls();
   const statusByStep={
     customer:customerMissingList().length===0,
     measure:draft.windows.every(x=>windowMeasureMissingList(x).length===0),
@@ -1637,6 +1754,8 @@ function init(){
   ensureDraftCode();
 
   if(!draft.customer)draft.customer={};
+  if(!draft.customer.installFeeMode)draft.customer.installFeeMode=draft.customer.installFee===false?'agreed':'percent';
+  if(draft.customer.installFeeAmount==null)draft.customer.installFeeAmount='';
   if(!Array.isArray(draft.customer.phones)){
     draft.customer.phones=[draft.customer.phone||''];
   }
@@ -1707,6 +1826,13 @@ document.addEventListener('focusout',()=>{
     const active=document.activeElement;
     if(!active||!active.matches('input:not([type="checkbox"]):not([type="radio"]),textarea'))document.body.classList.remove('keyboard-open');
   },140);
+});
+window.addEventListener('beforeunload',event=>{
+  if(typeof missingList==='function'&&missingList().length){
+    event.preventDefault();
+    event.returnValue='';
+    return '';
+  }
 });
 document.addEventListener('DOMContentLoaded',init);
 </script>
