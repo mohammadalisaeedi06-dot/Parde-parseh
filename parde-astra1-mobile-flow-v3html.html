@@ -1332,15 +1332,30 @@ function printProductLabel(p){
   w.document.open();w.document.write(html);w.document.close();
 }
 async function startProductScanner(){
-  if(!('BarcodeDetector' in window)){toast('این مرورگر اسکن بارکد را پشتیبانی نمی‌کند؛ کد را دستی وارد کن یا Chrome اندروید را امتحان کن');return;}
+  $('productScanner').classList.add('show');
+  const hint=$('scannerHint');
+  const explain=(message)=>{hint.textContent=message;hint.style.color='#b42318';};
+  hint.style.color='';
+  if(!window.isSecureContext){
+    explain('مرورگر اجازه دوربین نمی‌دهد؛ برنامه را از یک نشانی HTTPS باز کن. اجرای فایل دانلودشده از حافظه گوشی ممکن است دسترسی دوربین را مسدود کند.');
+    return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    explain('این محیط دسترسی دوربین را پشتیبانی نمی‌کند. برنامه را با آخرین نسخه Chrome و از نشانی HTTPS باز کن.');
+    return;
+  }
+  if(!('BarcodeDetector' in window)){
+    explain('دوربین مرورگر در دسترس است، اما قابلیت تشخیص بارکد در این مرورگر پشتیبانی نمی‌شود. از Chrome به‌روز استفاده کن یا کد را دستی وارد کن.');
+    return;
+  }
   let detector;
   try{detector=new BarcodeDetector({formats:['code_128','ean_13','ean_8','upc_a','upc_e','qr_code']});}
-  catch(e){toast('فرمت اسکن در این مرورگر در دسترس نیست');return;}
-  $('productScanner').classList.add('show');$('scannerHint').textContent='در حال راه‌اندازی دوربین…';
+  catch(e){explain('قابلیت تشخیص این فرمت بارکد در مرورگر فعال نیست؛ کد را دستی وارد کن.');return;}
+  hint.textContent='در حال درخواست مجوز دوربین…';
   try{
     productScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
     const video=$('scannerVideo');video.srcObject=productScanStream;await video.play();
-    $('scannerHint').textContent='بارکد را مقابل دوربین نگه دار.';
+    hint.textContent='بارکد را مقابل دوربین نگه دار.';
     productScanActive=true;
     const scan=async function(){
       if(!productScanActive)return;
@@ -1354,8 +1369,19 @@ async function startProductScanner(){
     };
     requestAnimationFrame(scan);
   }catch(e){
-    stopProductScanner();
-    toast('دسترسی دوربین ممکن نشد؛ مجوز دوربین و اتصال امن مرورگر را بررسی کن');
+    productScanActive=false;
+    if(productScanStream){productScanStream.getTracks().forEach(t=>t.stop());productScanStream=null;}
+    const name=e&&e.name?e.name:'UnknownError';
+    const messages={
+      NotAllowedError:'مجوز دوربین رد شده یا دسترسی از تنظیمات مرورگر مسدود است. در تنظیمات سایت، Camera را روی Allow بگذار و صفحه را دوباره بارگذاری کن.',
+      SecurityError:'مرورگر به‌دلیل ناامن بودن نشانی، دسترسی دوربین را مسدود کرده است. برنامه باید از HTTPS اجرا شود.',
+      NotFoundError:'دوربین در این دستگاه پیدا نشد.',
+      NotReadableError:'دوربین مشغول استفاده توسط برنامه دیگری است. برنامه‌های دوربین یا تماس تصویری را ببند و دوباره تلاش کن.',
+      OverconstrainedError:'دوربین انتخاب‌شده در دسترس نیست. دسترسی دوربین دستگاه را بررسی کن.',
+      AbortError:'راه‌اندازی دوربین متوقف شد. دوباره تلاش کن.',
+      TypeError:'مرورگر دسترسی دوربین را در این نوع اجرای فایل فراهم نکرده است؛ برنامه را از HTTPS باز کن.'
+    };
+    explain((messages[name]||'خطای دوربین: '+name+'. مجوز دوربین و تنظیمات مرورگر را بررسی کن.')+' (کد خطا: '+name+')');
   }
 }
 function stopProductScanner(){
