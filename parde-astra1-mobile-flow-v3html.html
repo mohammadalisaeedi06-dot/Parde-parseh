@@ -1460,7 +1460,7 @@ function saveOrder(){
   // guarantee unique id against archive (except when editing same id)
   const clash=orders.some(o=>o.id===draft.id);
   const editing=orders.findIndex(o=>o.id===draft.id);
-  const copy=JSON.parse(JSON.stringify(draft));copy.totals=orderTotals();copy.components=buildOrderComponents(copy);
+  const totals=orderTotals();const copy=JSON.parse(JSON.stringify(draft));copy.totals=totals;copy.windows.forEach(calcWindow);copy.components=buildOrderComponents(copy);
   if(editing>=0) orders[editing]=copy; else orders.unshift(copy);
   saveJSON(LS_ORDERS,orders);
   toast('سفارش ذخیره شد · کد '+draft.id);
