@@ -766,6 +766,15 @@ function calcDims(w){
     else{h=hs.reduce((a,b)=>a+b,0)/hs.length;hint='اختلاف کم؛ ملاک میانگین'}}
   return {eff,h,area:(eff/100)*(h/100),hint};
 }
+// Original V1 formula compatibility layer — kept separate from Astra UI state.
+function ppOriginalAutoHardwareMinimal(runCm){if(runCm<=0)return 0;if(runCm<200)return 300000;if(runCm<=500)return 500000;return 700000;}
+function ppOriginalRoundEven(x){const intPart=Math.floor(x),hasDec=(x-intPart)>0.0001;if(!hasDec)return intPart%2===0?intPart:intPart+1;return intPart%2===0?intPart+2:intPart+1;}
+function ppOriginalComputeClipCount(effWidthCm,railPiece,decEnabled,decCount,decChinCount){
+ if(!decEnabled||decCount<=0){if(railPiece==='یک‌تکه'){const total=ppOriginalRoundEven(effWidthCm/6);return {total,desc:`جمعاً ${total} گیره (تک پرده یکسره، بدون دکوری)`};}const raw=(effWidthCm+6)/6,half=raw/2,perPiece=ppOriginalRoundEven(half),total=perPiece*2;return {total,desc:`۲×${perPiece} گیره (دو‌تکه، بدون دکوری)`};}
+ const decClipsPerPanel=decChinCount*2,decClipsTotal=decClipsPerPanel*decCount;let virtualAdd=6*decCount;if(railPiece==='دو‌تکه')virtualAdd+=6;const raw=(effWidthCm+virtualAdd)/6,torRemaining=raw-decClipsTotal;const decDesc=decCount===1?`${decClipsTotal} گیره دکوری (${decChinCount}چین)`:`۲×${decClipsPerPanel} گیره دکوری (${decChinCount}چین هرکدام)`;
+ if(railPiece==='یک‌تکه'){const torClips=ppOriginalRoundEven(torRemaining),total=torClips+decClipsTotal;return {total,desc:`جمعاً ${total} گیره — ${decDesc}، ${torClips} گیره تور`};}
+ const torPerPiece=ppOriginalRoundEven(torRemaining/2),total=torPerPiece*2+decClipsTotal;return {total,desc:`جمعاً ${total} گیره — ${decDesc}، ۲×${torPerPiece} گیره تور (دو‌تکه)`};
+}
 function calcWindow(w){
   const d=calcDims(w);
   const railM=d.eff/100;
@@ -779,9 +788,19 @@ function calcWindow(w){
   const decorCost=w.curtain.decorMode?(num(w.curtain.decorPrice)*Math.max(num(w.curtain.decorQty),0)):0;
   const railCost=railM*num(w.hardware.railPrice);
   const hw=num(w.hardware.hardwarePrice);
+  // Original V1 automatic clip count; preserve a manually entered count.
+  let originalClip=null;
+  if(type==='مینیمال'){
+    const manualClip=String(w.hardware.clipCount??'').trim();
+    const decorPanels=num(w.curtain.decorQty);
+    originalClip=ppOriginalComputeClipCount(d.eff,w.hardware.railPiece||'یک‌تکه',
+      w.curtain.decorMode==='straight'&&decorPanels>0,decorPanels,5);
+    if(!manualClip)w.hardware.clipCount=String(originalClip.total);
+  }
   const repairFactor=w.mode==='repair'?.58:1;
   const total=(fabricCost+liningCost+sewCost+decorCost+railCost+hw)*repairFactor;
-  w.totals={fabricMeters:baseQty,fabricCost,liningCost,sewCost,decorCost,railCost,hardwareCost:hw,total};
+  w.totals={fabricMeters:baseQty,fabricCost,liningCost,sewCost,decorCost,railCost,hardwareCost:hw,
+    originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',total};
   return w.totals;
 }
 function orderTotals(){
