@@ -652,7 +652,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 <div class="sheet-backdrop" id="qrSheet">
   <div class="sheet">
     <div class="sheet-head"><h3>QR سفارش</h3><button class="btn btn-soft btn-small" onclick="closeSheet('qrSheet')">بستن</button></div>
-    <div class="sheet-body"><div class="qr-center"><div class="qr-big" id="qrBig"></div><b id="qrBigCode">—</b></div></div>
+    <div class="sheet-body"><div class="qr-center"><div class="qr-big" id="qrBig"></div><b id="qrBigCode">—</b><small>QR شناسه سفارش برای بازکردن پرونده</small></div><div id="qrComponents" class="product-bank-list"></div></div>
     <div class="sheet-foot"><button class="btn btn-soft" onclick="startProductScanner(&quot;order&quot;)">اسکن QR / بارکد</button><button class="btn btn-primary" onclick="printQR()">چاپ QR</button></div>
   </div>
 </div>
@@ -1430,7 +1430,7 @@ function stopProductScanner(){
 
 
 function buildOrderComponents(order){const out=[];let n=0;(order.windows||[]).forEach(w=>{const d=calcDims(w),f=w.fabric||{},c=w.curtain||{},h=w.hardware||{};const add=(kind,name,code,qty,unit)=>{if(!name&&!code)return;n++;out.push({componentId:order.id+'-C'+String(n).padStart(3,'0'),kind,name:name||'',code:code||'',quantity:Number(qty)||0,unit:unit||'عدد',room:w.room||'',windowTitle:w.title||'',status:'pending',scannedAt:null});};add('fabric',f.name,f.code,w.totals&&w.totals.fabricMeters,'متر');if(c.decorMode)add('decor',c.decorMode,'',c.decorQty,'پنل');if(f.liningType)add('lining',f.liningName,f.liningType,d.eff/100+.2,'متر');if(h.railType)add('rail',h.railType,'',d.eff/100,'متر');if(h.clipCount)add('clip','گیره و هوکس','',h.clipCount,'عدد');if(h.hardwarePrice)add('hardware','ادوات نصب','',1,'مجموع');});return out;}
-function handleScanValue(raw){const v=String(raw||'').trim();if(!v)return;const orders=readJSON(LS_ORDERS,[]),order=orders.find(o=>o.id===v);if(order){stopProductScanner();loadOrder(v);toast('سفارش شناسایی شد');return;}for(const o of orders){const c=(o.components||[]).find(x=>x.componentId===v);if(c){c.status='scanned';c.scannedAt=new Date().toISOString();saveJSON(LS_ORDERS,orders);$('scannerHint').textContent='ثبت شد: '+c.name;toast('اسکن قطعه ثبت شد');return;}}if(productScanMode==='product'){$('fCode').value=v;stopProductScanner();lookupBank();return;}$('scannerHint').textContent='کد پیدا نشد: '+v;}
+function handleScanValue(raw){const v=String(raw||'').trim();if(!v)return;const orders=readJSON(LS_ORDERS,[]),order=orders.find(o=>o.id===v);if(order){stopProductScanner();loadOrder(v);toast('سفارش شناسایی شد');return;}for(const o of orders){const c=(o.components||[]).find(x=>x.componentId===v);if(c){c.status='scanned';c.scannedAt=new Date().toISOString();saveJSON(LS_ORDERS,orders);stopProductScanner();toast('اسکن قطعه ثبت شد: '+(c.name||c.componentId));return;}}if(productScanMode==='product'){$('fCode').value=v;stopProductScanner();lookupBank();return;}$('scannerHint').textContent='کد پیدا نشد: '+v;}
 function submitManualScan(){const v=$('scannerManualCode').value.trim();if(!v){toast('کد را وارد کن');return;}handleScanValue(v);}
 /* ---------- SAVE / ARCHIVE ---------- */
 function saveOrder(){
@@ -1479,11 +1479,11 @@ function loadOrder(id){
 function deleteOrder(id){if(!confirm('این سفارش حذف شود؟'))return;saveJSON(LS_ORDERS,readJSON(LS_ORDERS,[]).filter(o=>o.id!==id));openOrders();toast('حذف شد')}
 
 /* ---------- QR SHEET ---------- */
-function showQR(code){qrInto($('qrBig'),code,6);$('qrBigCode').textContent=code;openSheet('qrSheet')}
+function showQR(code){qrInto($('qrBig'),code,6);$('qrBigCode').textContent=code;const order=readJSON(LS_ORDERS,[]).find(o=>o.id===code);const comps=order?(order.components||[]):(code===draft.id?buildOrderComponents(draft):[]);const box=$('qrComponents');box.innerHTML='';if(!comps.length){box.innerHTML='<div class="review-item">برای این سفارش هنوز اجزای قابل برچسب ثبت نشده است.</div>';}else{comps.forEach(c=>{const row=document.createElement('div');row.className='product-bank-item';row.style.display='block';row.style.textAlign='center';const title=document.createElement('b');title.textContent=(c.room||'')+' · '+(c.windowTitle||'')+' · '+(c.name||c.kind);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.style.maxWidth='100%';const codeText=document.createElement('small');codeText.textContent=c.componentId+' · '+(c.status==='scanned'?'اسکن شده':'در انتظار اسکن');row.append(title,svg,codeText);box.append(row);if(typeof JsBarcode==='function'){try{JsBarcode(svg,c.componentId,{format:'CODE128',displayValue:true,height:42,fontSize:10,margin:4,width:1.4});}catch(e){codeText.textContent=c.componentId+' · بارکد قابل تولید نیست';}}});}openSheet('qrSheet')}
 function printQR(){
-  const w=window.open('','_blank');
-  w.document.write('<div style="text-align:center;font-family:Tahoma;padding:30px">'+$('qrBig').innerHTML+'<div style="margin-top:14px;font-size:20px;font-weight:bold;direction:ltr">'+$('qrBigCode').textContent+'</div></div>');
-  w.document.close();w.print();
+  const w=window.open('','_blank');if(!w){toast('اجازه بازشدن پنجره چاپ را بده');return;}
+  const body=$('qrBig').innerHTML+'<h2 style="text-align:center">'+escapeHTML($('qrBigCode').textContent)+'</h2>'+$('qrComponents').innerHTML;
+  w.document.open();w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>کدهای سفارش پرده پارسه</title><style>body{font-family:Tahoma,Arial;padding:12px}.product-bank-item{display:block;text-align:center;border:1px solid #ccc;padding:12px;margin:10px 0;break-inside:avoid}svg{max-width:100%;height:auto}small{display:block}</style></head><body>'+body+'</body></html>');w.document.close();w.onload=()=>w.print();
 }
 
 /* ---------- OUTPUTS ---------- */
