@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
 :root{
@@ -659,7 +660,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 
 <div class="confirm-backdrop" id="productEditor" role="dialog" aria-modal="true"><div class="confirm-dialog product-dialog"><h3 id="productEditorTitle">ثبت محصول در بانک</h3><p>ابتدا نام و کد را ثبت کن، سپس عکس محصول را انتخاب کن و در پایان بارکد خطی یکتا را بساز. عکس فقط در نرم‌افزار نمایش داده می‌شود و روی برچسب چاپ نخواهد شد.</p><div class="form-grid" style="margin-top:12px"><div class="field full"><label>نام محصول *</label><input id="pName" placeholder="نام دقیق محصول"></div><div class="field full"><label>کد محصول *</label><input id="pCode" placeholder="کد را وارد کن یا بعداً بساز" oninput="resetProductBarcodePreview()"></div><div class="field"><label>دسته‌بندی</label><select id="pCategory"><option>پرده</option><option>دکوری</option><option>لوازم</option></select></div><div class="field"><label>قیمت پایه</label><input id="pPrice" inputmode="numeric" placeholder="قیمت"></div><div class="field full"><label>تصویر محصول (برای نمایش پس از اسکن)</label><input id="pImageFile" type="file" accept="image/*" capture="environment" onchange="loadProductImage(this)"><div class="product-image-preview" id="pImagePreview">تصویر ثبت نشده</div></div><div class="field full product-barcode-area"><button class="btn btn-soft" type="button" onclick="generateProductBarcode()">تولید بارکد یکتا</button><div class="product-barcode-panel" id="productBarcodePanel" style="display:none"><svg id="productBarcodeSvg"></svg><span id="productBarcodeValue"></span></div></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="closeProductEditor()">انصراف</button><button class="btn btn-primary" onclick="saveProductRecord()">ذخیره محصول</button></div></div></div>
 <div class="sheet-backdrop" id="priceBankSheet"><div class="sheet"><div class="sheet-head"><h3>آرشیو مستقل قیمت‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('priceBankSheet')">بستن</button></div><div class="sheet-body"><input id="priceBankSearch" placeholder="جست‌وجوی کد، نام یا دسته" oninput="renderPriceBank()"><div class="form-grid" style="margin-top:10px"><div class="field"><label>دسته</label><select id="pbCategory"><option>تور/حریر</option><option>دکوری</option><option>سایه</option><option>یراق</option><option>هولدر</option><option>ریل</option><option>زبرا</option><option>کرکره</option></select></div><div class="field"><label>کد</label><input id="pbCode"></div><div class="field full"><label>نام کالا</label><input id="pbName"></div><div class="field"><label>قیمت تومان</label><input id="pbPrice" inputmode="numeric"></div><div class="field"><label>&nbsp;</label><button class="btn btn-primary" id="pbSaveBtn" onclick="savePriceBankItem()">ثبت قیمت</button></div></div><details><summary>ورود گروهی CSV</summary><p class="hint">هر خط: دسته,کد,نام,قیمت</p><textarea id="pbBulkText" rows="4"></textarea><div class="btn-row"><button class="btn btn-soft btn-small" onclick="importPriceBankText()">ورود گروهی</button><label class="btn btn-white btn-small">انتخاب فایل<input id="pbBulkFile" type="file" accept=".csv,.txt" hidden onchange="importPriceBankFile(event)"></label></div></details><div id="priceBankCount" class="hint"></div><div id="priceBankList" class="product-bank-list"></div></div></div></div><div class="sheet-backdrop" id="productBankSheet"><div class="sheet"><div class="sheet-head"><h3>بانک محصولات</h3><button class="btn btn-soft btn-small" onclick="closeSheet('productBankSheet')">بستن</button></div><div class="sheet-body"><input id="productBankSearch" placeholder="جست‌وجوی کد یا نام" oninput="renderProductBank()"><div class="product-bank-list" id="productBankList"></div></div><div class="sheet-foot"><button class="btn btn-primary" onclick="openProductEditor()">ثبت محصول جدید</button></div></div></div>
-<div class="confirm-backdrop" id="productScanner" role="dialog" aria-modal="true"><div class="confirm-dialog scanner-dialog"><h3>اسکن بارکد محصول</h3><p id="scannerHint">دوربین را روی بارکد بگیر.</p><video id="scannerVideo" playsinline muted></video><div class="field full"><label>ورود دستی کد</label><div class="product-code-row"><input id="scannerManualCode" placeholder="کد سفارش، قطعه یا محصول"><button class="btn btn-soft" onclick="submitManualScan()">ثبت</button></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="stopProductScanner()">بستن اسکنر</button></div></div></div>
+<div class="confirm-backdrop" id="productScanner" role="dialog" aria-modal="true"><div class="confirm-dialog scanner-dialog"><h3>اسکن بارکد محصول</h3><p id="scannerHint">دوربین را روی بارکد بگیر.</p><video id="scannerVideo" playsinline muted></video><div id="fallbackScanner" style="width:100%;margin-top:8px"></div><div class="field full"><label>ورود دستی کد</label><div class="product-code-row"><input id="scannerManualCode" placeholder="کد سفارش، قطعه یا محصول"><button class="btn btn-soft" onclick="submitManualScan()">ثبت</button></div></div><div class="confirm-actions"><button class="btn btn-white" onclick="stopProductScanner()">بستن اسکنر</button></div></div></div>
 <div class="confirm-backdrop" id="deleteWindowDialog" role="dialog" aria-modal="true" aria-labelledby="deleteWindowHeading">
   <div class="confirm-dialog">
     <h3 id="deleteWindowHeading">برای حذف این پنجره مطمئن هستید؟</h3>
@@ -685,6 +686,7 @@ let editingProductCode='';
 let productScanStream=null;
 let productScanActive=false;
 let productScanMode='product';
+let fallbackQrScanner=null;
 let editingPriceBankCode='';
 
 
@@ -1382,9 +1384,18 @@ async function startProductScanner(mode='product'){
     return;
   }
   if(!('BarcodeDetector' in window)){
-    explain('دوربین مرورگر در دسترس است، اما قابلیت تشخیص بارکد در این مرورگر پشتیبانی نمی‌شود. از Chrome به‌روز استفاده کن یا کد را دستی وارد کن.');
-    return;
+    if(typeof Html5Qrcode==='function'){
+      try{
+        $('scannerVideo').style.display='none';$('fallbackScanner').style.display='block';
+        fallbackQrScanner=new Html5Qrcode('fallbackScanner',{verbose:false});
+        const formats=[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8];
+        await fallbackQrScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:180},formatsToSupport:formats},decoded=>{handleScanValue(decoded);},()=>{});
+        productScanActive=true;hint.textContent='بارکد یا QR را مقابل دوربین نگه دار.';return;
+      }catch(e){explain('اسکنر جایگزین راه‌اندازی نشد: '+(e&&e.message?e.message:'خطای دوربین')+'؛ کد را دستی وارد کن.');return;}
+    }
+    explain('مرورگر اسکن بارکد را پشتیبانی نمی‌کند؛ از Chrome یا ورود دستی کد استفاده کن.');return;
   }
+  $('scannerVideo').style.display='block';$('fallbackScanner').style.display='none';
   let detector;
   try{detector=new BarcodeDetector({formats:['code_128','ean_13','ean_8','upc_a','upc_e','qr_code']});}
   catch(e){explain('قابلیت تشخیص این فرمت بارکد در مرورگر فعال نیست؛ کد را دستی وارد کن.');return;}
@@ -1423,6 +1434,8 @@ async function startProductScanner(mode='product'){
 }
 function stopProductScanner(){
   productScanActive=false;
+  if(fallbackQrScanner){const scanner=fallbackQrScanner;fallbackQrScanner=null;scanner.stop().then(()=>scanner.clear()).catch(()=>{});}
+  $('fallbackScanner').innerHTML='';$('fallbackScanner').style.display='none';$('scannerVideo').style.display='block';
   if(productScanStream){productScanStream.getTracks().forEach(t=>t.stop());productScanStream=null;}
   const video=$('scannerVideo');if(video)video.srcObject=null;
   $('productScanner').classList.remove('show');
