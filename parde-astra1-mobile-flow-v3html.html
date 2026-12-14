@@ -2124,7 +2124,8 @@ function legacyOutputText(order,type){
   return outputs[type]||({invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]?order[{invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]]:'')||'خروجی ذخیره‌شده برای این سفارش قدیمی موجود نیست.';
 }
 function importLegacyDraftNow(){
-  if(!localStorage.getItem('draft_current')){toast('پیش‌نویس Original در این مرورگر پیدا نشد');return;}
+  let oldState=null;try{oldState=JSON.parse(localStorage.getItem('draft_current')||'null');}catch(e){}
+  if(!oldState||!Array.isArray(oldState.zones)||!oldState.zones.some(z=>Array.isArray(z.windows)&&z.windows.length)){toast('پیش‌نویس معتبر Original در این مرورگر پیدا نشد');return;}
   if(!confirm('پیش‌نویس فعلی Astra با پیش‌نویس Original جایگزین شود؟ سفارش‌های آرشیو شده حفظ می‌شوند.'))return;
   localStorage.removeItem(LS_DRAFT);
   if(migrateLegacyDraft()){fillAll();persist();closeSheet('backupSheet');goStep('customer');toast('پیش‌نویس Original تبدیل شد');}
