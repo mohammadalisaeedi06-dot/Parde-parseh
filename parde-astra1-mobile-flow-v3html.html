@@ -536,7 +536,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
               <div class="field full" id="extraRailToggle" style="display:none"><label class="check"><input id="extraRailOn" type="checkbox" onchange="updateHardware()"> ریل اضافه برای این مدل لازم است</label></div><div class="field"><label>نوع ریل</label><input id="railType" placeholder="مثلاً رویال سفید" oninput="updateHardware()"></div>
               <div class="field"><label>قیمت متری ریل <span class="star">*</span></label><input id="railPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateHardware()"></div>
               <div class="field"><label>ادوات نصب (گیره/هوکس)</label><input id="hardwarePrice" inputmode="numeric" placeholder="خودکار بر اساس عرض؛ قابل ویرایش" oninput="moneyInput(this);updateHardware(true)"></div>
-              <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="اختیاری" oninput="updateHardware(false,true)"></div>
+              <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="خودکار؛ قابل ویرایش" oninput="updateHardware(false,true)"><small class="hint" id="clipHint"></small></div>
               <div class="field">
                 <label>قطعه ریل</label>
                 <select id="railPiece" onchange="updateHardware()"><option value="یک‌تکه">یک‌تکه</option><option value="دو‌تکه">دو‌تکه</option></select>
@@ -1155,7 +1155,8 @@ function renderMeasurement(){
   $('heightHint').textContent=d.hint;
 }
 function renderChooseTotals(){
-  const t=calcWindow(activeWin());
+  const w=activeWin(),t=calcWindow(w);
+  $('clipCount').value=t.originalClipCount?(w.hardware.clipCount||''):'';$('clipHint').textContent=t.originalClipDescription||'';
   $('fabricMeters').textContent=t.fabricMeters?t.fabricMeters.toFixed(2):'۰';
   $('fabricCost').textContent=fmt(t.fabricCost);$('liningCost').textContent=fmt(t.liningCost);
   $('sewCost').textContent=fmt(t.sewCost);$('decorCost').textContent=fmt(t.decorCost);
