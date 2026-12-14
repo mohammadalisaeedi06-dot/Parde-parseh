@@ -2127,9 +2127,12 @@ function importLegacyDraftNow(){
   let oldState=null;try{oldState=JSON.parse(localStorage.getItem('draft_current')||'null');}catch(e){}
   if(!oldState||!Array.isArray(oldState.zones)||!oldState.zones.some(z=>Array.isArray(z.windows)&&z.windows.length)){toast('پیش‌نویس معتبر Original در این مرورگر پیدا نشد');return;}
   if(!confirm('پیش‌نویس فعلی Astra با پیش‌نویس Original جایگزین شود؟ سفارش‌های آرشیو شده حفظ می‌شوند.'))return;
-  localStorage.removeItem(LS_DRAFT);
-  if(migrateLegacyDraft()){fillAll();persist();closeSheet('backupSheet');goStep('customer');toast('پیش‌نویس Original تبدیل شد');}
-  else toast('پیش‌نویس Original قابل تبدیل نبود');
+  const previousDraft=localStorage.getItem(LS_DRAFT);
+  try{
+    localStorage.removeItem(LS_DRAFT);
+    if(migrateLegacyDraft()){fillAll();persist();closeSheet('backupSheet');goStep('customer');toast('پیش‌نویس Original تبدیل شد');}
+    else{if(previousDraft)localStorage.setItem(LS_DRAFT,previousDraft);toast('پیش‌نویس Original قابل تبدیل نبود؛ پیش‌نویس قبلی حفظ شد');}
+  }catch(e){if(previousDraft)localStorage.setItem(LS_DRAFT,previousDraft);toast('تبدیل پیش‌نویس ناموفق بود؛ پیش‌نویس قبلی حفظ شد');}
 }
 function migrateLegacyDraft(){
   if(localStorage.getItem(LS_DRAFT))return false;
