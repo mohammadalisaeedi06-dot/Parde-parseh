@@ -2156,7 +2156,7 @@ function init(){
   }
 
   draft.windows.forEach((w,i)=>{
-    if(!w.fabric)w.fabric={code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''};
+    if(!w.fabric)w.fabric={code:'',name:'',price:'',notes:'',liningType:'',liningPrice:'',liningName:''};if(w.fabric.notes==null)w.fabric.notes='';
     if(!w.curtain)w.curtain={type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',decChinCount:5,notes:''};
     if(w.curtain.decChinCount==null||num(w.curtain.decChinCount)<=0)w.curtain.decChinCount=5;
     if(!w.hardware)w.hardware={railType:'',railPrice:'',hardwarePrice:'',hardwarePriceManual:false,clipCount:'',railPiece:'یک‌تکه',notes:''};
