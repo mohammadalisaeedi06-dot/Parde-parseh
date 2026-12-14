@@ -516,7 +516,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
           </div>
           <div class="card amount-card">
             <div class="card-head"><div><h2>جمع دوخت و دکوری</h2></div></div>
-            <div class="mini-row"><span>دوخت و نوار</span><b class="money" id="sewCost">۰</b></div>
+            <div class="mini-row"><span>دوخت و نوار / تعمیرات</span><b class="money" id="sewCost">۰</b></div><div class="hint" id="repairCostBreakdown" style="display:none"></div>
             <div class="mini-row"><span>دکوری</span><b class="money" id="decorCost">۰</b></div>
           </div>
         </div>
@@ -1091,6 +1091,7 @@ function renderChooseTotals(){
   $('fabricMeters').textContent=t.fabricMeters?t.fabricMeters.toFixed(2):'۰';
   $('fabricCost').textContent=fmt(t.fabricCost);$('liningCost').textContent=fmt(t.liningCost);
   $('sewCost').textContent=fmt(t.sewCost);$('decorCost').textContent=fmt(t.decorCost);
+  const repairBox=$('repairCostBreakdown');if(repairBox){const rw=activeWin(),isArea=rw.curtain.type==='زبرا'||rw.curtain.type==='کرکره';repairBox.style.display=rw.mode==='repair'&&!isArea?'block':'none';if(rw.mode==='repair'&&!isArea)repairBox.textContent='دوخت: '+fmt(t.repairSewCost||0)+' · شکافت: '+fmt(t.repairRipCost||0)+' · بخار: '+fmt(t.repairSteamCost||0);}
   $('railCost').textContent=fmt(t.railCost);$('hardwareCost').textContent=fmt(t.hardwareCost);
   const hwInput=$('hardwarePrice');if(hwInput&&document.activeElement!==hwInput&&!activeWin().hardware.hardwarePriceManual)hwInput.value=t.hardwareCost?fmt(t.hardwareCost):'';
   renderTotals();
