@@ -533,7 +533,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
               <div class="field"><label>نوع ریل</label><input id="railType" placeholder="مثلاً رویال سفید" oninput="updateHardware()"></div>
               <div class="field"><label>قیمت متری ریل <span class="star">*</span></label><input id="railPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateHardware()"></div>
               <div class="field"><label>ادوات نصب (گیره/هوکس)</label><input id="hardwarePrice" inputmode="numeric" placeholder="خودکار بر اساس عرض؛ قابل ویرایش" oninput="moneyInput(this);updateHardware(true)"></div>
-              <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="اختیاری" oninput="updateHardware()"></div>
+              <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="اختیاری" oninput="updateHardware(false,true)"></div>
               <div class="field">
                 <label>قطعه ریل</label>
                 <select id="railPiece" onchange="updateHardware()"><option value="یک‌تکه">یک‌تکه</option><option value="دو‌تکه">دو‌تکه</option></select>
@@ -752,7 +752,7 @@ function defaultWindow(i){
   return {id:uid(),room:'سالن',title:'سالن '+i,mode:'new',repair:{sew:'',rip:'',steam:'',hardware:''},fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
     fabric:{code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''},
     curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',decChinCount:5,decorMetersPerPanel:'',decorBolt:'150',decorPanelPrice:'',decorName:'',decorCode:'',decorNotes:'',decorRailType:'',decorRailPrice:'',railLiningPrice:'',shadeOn:false,shadeMeters:'',shadePrice:'',shadeType:'',shadeCode:'',yaraghOn:false,yaraghType:'',yaraghCode:'',yaraghPrice:'',holderOn:false,holderType:'',holderCode:'',holderQty:'',holderPrice:'',customTotal:'',customNote:'',notes:''},
-    hardware:{railType:'',railPrice:'',hardwarePrice:'',clipCount:'',railPiece:'یک‌تکه',notes:''},
+    hardware:{railType:'',railPrice:'',hardwarePrice:'',hardwarePriceManual:false,clipCount:'',clipCountManual:false,railPiece:'یک‌تکه',notes:''},
     totals:{fabricMeters:0,fabricCost:0,liningCost:0,sewCost:0,decorCost:0,railCost:0,hardwareCost:0,total:0}};
 }
 function defaultDraft(){
@@ -833,7 +833,7 @@ function calcWindow(w){
   const decRailCost=decRailOn?num(w.curtain.decorRailPrice):0;
   let originalClip=null;
   if(isMinimal){
-    const manualClip=String(w.hardware.clipCount??'').trim();
+    const manualClip=!!w.hardware.clipCountManual;
     originalClip=ppOriginalComputeClipCount(d.eff,w.hardware.railPiece||'یک‌تکه',decEnabled&&w.curtain.decorMode==='straight',decCount,Math.max(1,num(w.curtain.decChinCount)||5));
     if(!manualClip)w.hardware.clipCount=String(originalClip.total);
   }
@@ -1083,11 +1083,11 @@ function updateCurtain(){
   $('minimalAdvancedFields').style.display=w.curtain.type==='مینیمال'?'block':'none';$('customFields').style.display=w.curtain.type==='خاص'?'block':'none';w.curtain.notes=$('curtainNotes').value.trim();
   renderChooseTotals();persist();
 }
-function updateHardware(manualPriceEdit=false){
+function updateHardware(manualPriceEdit=false,manualClipEdit=false){
   const w=activeWin();
   w.hardware.railType=$('railType').value.trim();w.hardware.railPrice=num($('railPrice').value);
   if(manualPriceEdit)w.hardware.hardwarePriceManual=String($('hardwarePrice').value||'').trim().length>0;
-  w.hardware.hardwarePrice=num($('hardwarePrice').value);w.hardware.clipCount=$('clipCount').value;
+  w.hardware.hardwarePrice=num($('hardwarePrice').value);w.hardware.clipCount=$('clipCount').value;if(manualClipEdit)w.hardware.clipCountManual=String($('clipCount').value||'').trim().length>0;
   w.hardware.railPiece=$('railPiece').value;w.hardware.notes=$('hardwareNotes').value.trim();
   renderChooseTotals();persist();
 }
@@ -1954,6 +1954,7 @@ function init(){
     if(w.curtain.decChinCount==null||num(w.curtain.decChinCount)<=0)w.curtain.decChinCount=5;
     if(!w.hardware)w.hardware={railType:'',railPrice:'',hardwarePrice:'',hardwarePriceManual:false,clipCount:'',railPiece:'یک‌تکه',notes:''};
     if(w.hardware.hardwarePriceManual==null)w.hardware.hardwarePriceManual=num(w.hardware.hardwarePrice)>0;
+    if(w.hardware.clipCountManual==null)w.hardware.clipCountManual=false;
 
     /* پاک‌سازی اعداد پیش‌فرض نسخه آزمایشی قبلی */
     if(w.__defaultsCleared!==true){
