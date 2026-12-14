@@ -2092,9 +2092,36 @@ function legacyOutputText(order,type){
   const outputs=order.legacyOutputs||{};
   return outputs[type]||({invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]?order[{invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]]:'')||'خروجی ذخیره‌شده برای این سفارش قدیمی موجود نیست.';
 }
+function migrateLegacyDraft(){
+  if(localStorage.getItem(LS_DRAFT))return false;
+  let state=null;try{state=JSON.parse(localStorage.getItem('draft_current')||'null');}catch(e){}
+  if(!state||!Array.isArray(state.zones)||!state.zones.length)return false;
+  const top=state.top||{},windows=[];
+  state.zones.forEach((zone,zi)=>{
+    (zone.windows||[]).forEach((entry,wi)=>{
+      const obj=entry.obj||{},type=entry.type||'مینیمال',w=defaultWindow(windows.length+1);
+      const val=(key,fallback='')=>obj[key]==null?fallback:obj[key];
+      const photo=key=>{try{return JSON.parse(val('photo-'+key+'-data','[]'))||[];}catch(e){return[];}};
+      const decType=val('dec-type','');
+      w.room=zone.name||'فضا';w.title=val('w-title',w.room+' '+(wi+1));w.mode=obj._isRepair?'repair':'new';
+      w.fit=val('w-fit');w.run=val('w-run');w.wall=val('w-wall');w.hr=val('w-hr');w.hm=val('w-hm');w.hl=val('w-hl');w.notes=val('w-notes');w.mount=val('seg:w-mount','دیوار');
+      w.fabric={code:val('tor-code'),name:val('tor-name'),price:val('tor-price'),liningType:obj['m-lining']?(val('lining-type')==='بلک‌اوت'?'blackout':'simple'):'',liningPrice:val('lining-price'),liningName:val('lining-name')||val('lining-code')};
+      w.curtain.type=type;w.curtain.chin=val('chin-mult')||val('tor-chin')||(type==='مینیمال'?'3':type==='پلیسه'?'2.5':'2');w.curtain.sewPrice=val('band-price');w.curtain.decorMode=obj['m-dec']?({'راسته':'straight','دوبل':'double','کلاسیک':'classic'}[decType]||''):'';w.curtain.decorPrice=val('dec-price');w.curtain.decorQty=val('dec-count');w.curtain.decChinCount=val('dec-chin-count',5);w.curtain.decorMetersPerPanel=val('dec-meters-per-panel');w.curtain.decorBolt=val('dec-bolt','150');w.curtain.decorPanelPrice=val('dec-panel-price');w.curtain.decorName=val('dec-name');w.curtain.decorCode=val('dec-code');w.curtain.decorNotes=val('dec-notes');w.curtain.decorRailType=val('dec-rail-type');w.curtain.decorRailPrice=val('dec-rail-price');w.curtain.railLiningPrice=val('rail-lining-price');w.curtain.shadeOn=!!obj['m-shade'];w.curtain.shadeMeters=val('shade-meters');w.curtain.shadePrice=val('shade-price');w.curtain.shadeType=val('shade-type');w.curtain.shadeCode=val('shade-code');w.curtain.yaraghOn=!!obj['m-yaragh'];w.curtain.yaraghType=val('yaragh-type');w.curtain.yaraghCode=val('yaragh-code');w.curtain.yaraghPrice=val('yaragh-price');w.curtain.holderOn=!!obj['m-holder'];w.curtain.holderType=val('holder-type');w.curtain.holderCode=val('holder-code');w.curtain.holderQty=val('holder-qty');w.curtain.holderPrice=val('holder-price');w.curtain.customTotal=val('custom-total');w.curtain.customNote=val('custom-note');w.curtain.zebraLiningOn=type==='زبرا'&&!!obj['m-shade'];w.curtain.zebraLiningPrice=val('shade-price');w.curtain.zebraDualMechanism=!!obj['m-dualmech'];w.curtain.notes=val('dec-notes')||val('custom-note');
+      w.hardware={railType:val('rail-type'),railPrice:val('rail-price'),extraRailOn:!!obj['m-wantrail'],hardwarePrice:val('hardware-price'),hardwarePriceManual:obj._hwTouched==='1',clipCount:val('clip-count'),clipCountManual:obj._clipTouched==='1',railPiece:val('seg:railpiece','یک‌تکه'),notes:val('rail-notes')};
+      w.repair={sew:val('repair-sew'),rip:val('repair-rip'),steam:val('repair-steam'),hardware:val('repair-hw')};
+      w.photos={measure:photo('measure'),fabric:photo('fabric'),hardware:photo('hardware')};
+      windows.push(w);
+    });
+  });
+  if(!windows.length)return false;
+  const phone=top['c-phone']||'';
+  draft={id:state.orderId||genUniqueCode(),customer:{name:top['c-name']||'',phones:[phone],address:top['c-address']||'',source:top['c-source']||'',priority:top['c-priority']||'normal',orderDate:state.jo||'',deliverDate:state.jd||'',status:'quoted',note:top['c-note']||'',installerPhone:top['c-installer-phone']||'',tailorPhone:top['c-tailor-phone']||'',install:state.install!==false,installFee:state.install!==false,installFeeMode:'percent',installFeeAmount:''},install:{ladder:!!state.ladder,transportUsual:!!state.transportUsual,transportAgreed:!!state.transportAgreed,transportPrice:top['c-transport-agreed-price']||'',installHardware:top['c-install-hw']||''},finance:{discount:top['c-discount']||'',deposit:top['c-deposit']||''},active:0,windows,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  saveJSON(LS_DRAFT,draft);return true;
+}
 function init(){
   migrateLegacySettings();
   migrateLegacyOrders();
+  migrateLegacyDraft();
   repairDuplicateOrderCodes();
   ensureDraftCode();
 
