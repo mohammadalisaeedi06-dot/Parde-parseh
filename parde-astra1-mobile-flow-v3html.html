@@ -1353,7 +1353,7 @@ function restoreBackupFile(event){
       const data=JSON.parse(String(reader.result||''));
       if(data.app==='Parde Parseh Astra V3'&&data.storage&&typeof data.storage==='object'){
         if(!confirm('بازیابی اطلاعات Astra انجام شود؟ داده‌های فعلی این برنامه جایگزین می‌شوند.'))return;
-        const keys=appBackupKeys();keys.forEach(k=>localStorage.removeItem(k));keys.forEach(k=>{if(typeof data.storage[k]==='string')localStorage.setItem(k,data.storage[k]);});
+        const keys=Array.from(new Set(appBackupKeys().concat(Object.keys(data.storage).filter(k=>k.indexOf('order_')===0))));keys.forEach(k=>localStorage.removeItem(k));keys.forEach(k=>{if(typeof data.storage[k]==='string')localStorage.setItem(k,data.storage[k]);});
       }else if(data&&typeof data==='object'&&!Array.isArray(data)){
         const keys=Object.keys(data).filter(k=>k.indexOf('order_')===0||['pricebank','crm_customers','draft_current','orderSeq'].includes(k));
         if(!keys.length)throw new Error('این فایل نه پشتیبان Astra است و نه پشتیبان شناخته‌شده Original.');
