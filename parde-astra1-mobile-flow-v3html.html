@@ -1606,8 +1606,28 @@ function stopProductScanner(){
 }
 
 
-function buildOrderComponents(order){const out=[];let n=0;(order.windows||[]).forEach(w=>{const d=calcDims(w),f=w.fabric||{},c=w.curtain||{},h=w.hardware||{};const add=(kind,name,code,qty,unit)=>{if(!name&&!code)return;n++;out.push({componentId:order.id+'-C'+String(n).padStart(3,'0'),kind,name:name||'',code:code||'',quantity:Number(qty)||0,unit:unit||'عدد',room:w.room||'',windowTitle:w.title||'',status:'pending',scannedAt:null});};add('fabric',f.name,f.code,w.totals&&w.totals.fabricMeters,'متر');if(c.decorMode)add('decor',c.decorMode,'',c.decorQty,'پنل');if(f.liningType)add('lining',f.liningName,f.liningType,d.eff/100+.2,'متر');if(h.railType)add('rail',h.railType,'',d.eff/100,'متر');if(h.clipCount)add('clip','گیره و هوکس','',h.clipCount,'عدد');if(h.hardwarePrice)add('hardware','ادوات نصب','',1,'مجموع');});return out;}
-function handleScanValue(raw){const v=String(raw||'').trim();if(!v)return;const orders=readJSON(LS_ORDERS,[]),order=orders.find(o=>o.id===v);if(order){stopProductScanner();loadOrder(v);toast('سفارش شناسایی شد');return;}for(const o of orders){const c=(o.components||[]).find(x=>x.componentId===v);if(c){c.status='scanned';c.scannedAt=new Date().toISOString();saveJSON(LS_ORDERS,orders);stopProductScanner();toast('اسکن قطعه ثبت شد: '+(c.name||c.componentId));return;}}if(productScanMode==='product'){$('fCode').value=v;stopProductScanner();lookupBank();return;}$('scannerHint').textContent='کد پیدا نشد: '+v;}
+function buildOrderComponents(order){
+  const out=[];let n=0;
+  (order.windows||[]).forEach(w=>{
+    const d=calcDims(w),f=w.fabric||{},c=w.curtain||{},h=w.hardware||{},t=w.totals||{},area=c.type==='زبرا'||c.type==='کرکره';
+    const add=(kind,name,code,qty,unit,notes)=>{if(!name&&!code)return;n++;out.push({componentId:order.id+'-C'+String(n).padStart(3,'0'),kind,name:name||'',code:code||'',quantity:Number(qty)||0,unit:unit||'عدد',notes:notes||'',room:w.room||'',windowTitle:w.title||'',status:'pending',scannedAt:null});};
+    if(f.name||f.code)add('fabric',f.name,f.code,t.fabricMeters,area?'متر مربع':'متر',f.notes||'');
+    if(c.decorMode)add('decor',c.decorName||('دکوری '+c.decorMode),c.decorCode,t.decorMeters||c.decorQty,'متر',c.decorNotes||'');
+    if(f.liningType)add('lining',f.liningName||f.liningType,f.liningCode,(d.eff/100)+.2,'متر');
+    if(c.zebraLiningOn)add('lining','آستری زبرا','',d.area,'متر مربع');
+    if(c.shadeOn)add('shade',c.shadeType,c.shadeCode,c.shadeMeters,'متر');
+    if(h.railType&&(!area&&c.type!=='خاص'||h.extraRailOn))add('rail',h.railType,'',d.eff/100,'متر',h.notes||'');
+    if(c.decorRailType)add('decorRail',c.decorRailType,'',d.eff/100,'متر');
+    const clipQty=h.clipCountManual?num(h.clipCount):(t.originalClipCount||num(h.clipCount));
+    if(clipQty)add('clip','گیره و هوکس','',clipQty,'عدد',t.originalClipDescription||'');
+    if(c.yaraghOn)add('hardware',c.yaraghType||'یراق',c.yaraghCode,1,'مجموع');
+    if(c.holderOn)add('holder',c.holderType||'هولدر',c.holderCode,c.holderQty,'عدد');
+    if(t.hardwareCost)add('hardware','ادوات نصب','',1,'مجموع');
+    if(t.railLiningCost)add('liningRail','ریل آستری','',1,'مجموع');
+  });
+  return out;
+}
+function handleScanValue(raw){const v=String(raw||'').trim();if(!v)return;const orders=readJSON(LS_ORDERS,[]),order=orders.find(o=>o.id===v||o.orderId===v);if(order){stopProductScanner();if(order.legacy)openSavedOutput(order.id,'invoice');else loadOrder(order.id);toast('سفارش شناسایی شد');return;}for(const o of orders){const c=(o.components||[]).find(x=>x.componentId===v);if(c){c.status='scanned';c.scannedAt=new Date().toISOString();saveJSON(LS_ORDERS,orders);stopProductScanner();toast('اسکن قطعه ثبت شد: '+(c.name||c.componentId));return;}}if(productScanMode==='product'){$('fCode').value=v;stopProductScanner();lookupBank();return;}$('scannerHint').textContent='کد پیدا نشد: '+v;}
 function submitManualScan(){const v=$('scannerManualCode').value.trim();if(!v){toast('کد را وارد کن');return;}handleScanValue(v);}
 /* ---------- SAVE / ARCHIVE ---------- */
 function saveOrder(){
