@@ -1913,6 +1913,20 @@ function windowChoiceMissingList(w){
   if(w.curtain.decorMode){
     if(!num(w.curtain.decorPrice)&&!num(w.curtain.decorPanelPrice))missing.push('قیمت دکوری '+label);
     if(!num(w.curtain.decorQty))missing.push('تعداد پنل دکوری '+label);
+    if(!(w.curtain.decorMode==='classic'&&(w.curtain.decorBolt||'150')==='150')&&!num(w.curtain.decorMetersPerPanel))missing.push('مصرف هر پنل دکوری '+label);
+    if(w.curtain.type==='مینیمال'&&['classic','double'].includes(w.curtain.decorMode)){
+      if(!String(w.curtain.decorRailType||'').trim())missing.push('نوع ریل دکوری '+label);
+      if(!num(w.curtain.decorRailPrice))missing.push('قیمت ریل دکوری '+label);
+    }
+    if(w.curtain.type==='مینیمال'&&w.curtain.decorMode==='classic'&&w.curtain.shadeOn){
+      if(!num(w.curtain.shadeMeters))missing.push('متراژ سایه '+label);
+      if(!num(w.curtain.shadePrice))missing.push('قیمت سایه '+label);
+    }
+    if(w.curtain.type==='مینیمال'&&['classic','double'].includes(w.curtain.decorMode)&&w.curtain.yaraghOn&&!num(w.curtain.yaraghPrice))missing.push('قیمت یراق '+label);
+    if(w.curtain.type==='مینیمال'&&['classic','double'].includes(w.curtain.decorMode)&&w.curtain.holderOn){
+      if(!num(w.curtain.holderQty))missing.push('تعداد هولدر '+label);
+      if(!num(w.curtain.holderPrice))missing.push('قیمت هولدر '+label);
+    }
   }
   if(w.curtain.type==='خاص'&&!num(w.curtain.customTotal))missing.push('مبلغ مدل خاص '+label);
   const railKey=w.curtain.type==='ساده'?'simpleRail':w.curtain.type==='پلیسه'?'pleatRail':w.curtain.type==='پانچ'?'punchRail':(['زبرا','کرکره','خاص'].includes(w.curtain.type)?'extraRail':null);
@@ -1980,6 +1994,13 @@ function validateAll(){
   setOptionalFieldState('liningPrice',!!w.fabric.liningType,!w.fabric.liningType||num(w.fabric.liningPrice)>0||liningDefault>0);
   setOptionalFieldState('decorPrice',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorPrice)>0||(type==='مینیمال'&&num(w.curtain.decorPanelPrice)>0));
   setOptionalFieldState('decorQty',!!w.curtain.decorMode,!w.curtain.decorMode||num(w.curtain.decorQty)>0);
+  const minimalDecor=type==='مینیمال'&&!!w.curtain.decorMode,classicOrDouble=minimalDecor&&['classic','double'].includes(w.curtain.decorMode),shadeRequired=minimalDecor&&w.curtain.decorMode==='classic'&&!!w.curtain.shadeOn,manualDecMeters=minimalDecor&&!(w.curtain.decorMode==='classic'&&(w.curtain.decorBolt||'150')==='150');
+  setOptionalFieldState('decorMetersPerPanel',manualDecMeters,!manualDecMeters||num(w.curtain.decorMetersPerPanel)>0);
+  setOptionalFieldState('decorRailType',classicOrDouble,!classicOrDouble||!!String(w.curtain.decorRailType||'').trim());
+  setOptionalFieldState('decorRailPrice',classicOrDouble,!classicOrDouble||num(w.curtain.decorRailPrice)>0);
+  setOptionalFieldState('shadeMeters',shadeRequired,!shadeRequired||num(w.curtain.shadeMeters)>0);setOptionalFieldState('shadePrice',shadeRequired,!shadeRequired||num(w.curtain.shadePrice)>0);
+  setOptionalFieldState('yaraghPrice',classicOrDouble&&!!w.curtain.yaraghOn,!w.curtain.yaraghOn||num(w.curtain.yaraghPrice)>0);
+  setOptionalFieldState('holderQty',classicOrDouble&&!!w.curtain.holderOn,!w.curtain.holderOn||num(w.curtain.holderQty)>0);setOptionalFieldState('holderPrice',classicOrDouble&&!!w.curtain.holderOn,!w.curtain.holderOn||num(w.curtain.holderPrice)>0);
   setOptionalFieldState('customTotal',isSpecial,!isSpecial||num(w.curtain.customTotal)>0);
   setOptionalFieldState('zebraLiningPrice',type==='زبرا'&&!!w.curtain.zebraLiningOn,!(type==='زبرا'&&w.curtain.zebraLiningOn)||num(w.curtain.zebraLiningPrice)>0||defaultPrice('zebraLining')>0);
   setOptionalFieldState('repairSewPrice',repairMode&&!isArea,!(repairMode&&!isArea)||num(w.repair&&w.repair.sew)>0||defaultPrice('repairSew')>0);
