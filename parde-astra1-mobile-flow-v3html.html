@@ -1696,7 +1696,7 @@ function outputText(type,o){
   if(type==='supplier'){
     o.windows.forEach((w,i)=>{
       if(w.fabric.name||w.fabric.code){
-        L.push(`${i+1}) پارچه: ${w.fabric.name||'—'} | کد ${w.fabric.code||'—'} | مقدار ${(w.totals.fabricMeters||0).toFixed(2)} متر`);
+        L.push(`${i+1}) پارچه: ${w.fabric.name||'—'} | کد ${w.fabric.code||'—'} | مقدار ${(w.totals.fabricMeters||0).toFixed(2)} متر | توضیح: ${w.fabric.notes||'—'}`);
       }
       if(w.fabric.liningType){
         L.push(`آستری: ${w.fabric.liningName||w.fabric.liningType} | مقدار ${((calcDims(w).eff/100)+.2).toFixed(2)} متر`);
