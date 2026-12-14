@@ -840,7 +840,7 @@ function calcWindow(w){
     if(!manualClip)w.hardware.clipCount=String(originalClip.total);
   }
   const total=fabricCost+liningCost+zebraLiningCost+sewCost+decorCost+railCost+railLiningCost+shadeCost+yaraghCost+holderCost+hw+decRailCost;
-  w.totals={fabricMeters,fabricCost,liningCost,zebraLiningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,railLiningCost,shadeCost,yaraghCost,holderCost,decRailCost,hardwareCost:hw,originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',decorMeters:decTotal,torMeters:torNet,total};
+  w.totals={fabricMeters,fabricCost,liningCost,zebraLiningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,railLiningCost,shadeCost,yaraghCost,holderCost,decRailCost,hardwareCost:hw,originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',decorMeters:decTotal,torMeters:torNet,zebraDualMechanism:!!w.curtain.zebraDualMechanism,total};
   return w.totals;
 }
 
@@ -1108,7 +1108,7 @@ function renderChooseTotals(){
   $('fabricMeters').textContent=t.fabricMeters?t.fabricMeters.toFixed(2):'۰';
   $('fabricCost').textContent=fmt(t.fabricCost);$('liningCost').textContent=fmt(t.liningCost);
   $('sewCost').textContent=fmt(t.sewCost);$('decorCost').textContent=fmt(t.decorCost);
-  const extraRows=[];if(t.railLiningCost)extraRows.push('ریل آستری '+fmt(t.railLiningCost));if(t.shadeCost)extraRows.push('سایه '+fmt(t.shadeCost));if(t.yaraghCost)extraRows.push('یراق '+fmt(t.yaraghCost));if(t.holderCost)extraRows.push('هولدر '+fmt(t.holderCost));if(t.decRailCost)extraRows.push('ریل دکوری '+fmt(t.decRailCost));if(t.originalClipCount)extraRows.push('گیره مینیمال '+t.originalClipCount+' عدد');
+  const extraRows=[];if(t.zebraLiningCost)extraRows.push('آستری زبرا '+fmt(t.zebraLiningCost));if(t.railLiningCost)extraRows.push('ریل آستری '+fmt(t.railLiningCost));if(t.shadeCost)extraRows.push('سایه '+fmt(t.shadeCost));if(t.yaraghCost)extraRows.push('یراق '+fmt(t.yaraghCost));if(t.holderCost)extraRows.push('هولدر '+fmt(t.holderCost));if(t.decRailCost)extraRows.push('ریل دکوری '+fmt(t.decRailCost));if(t.originalClipCount)extraRows.push('گیره مینیمال '+t.originalClipCount+' عدد');
   const extraBox=$('modelExtraBreakdown');if(extraBox){extraBox.style.display=extraRows.length?'block':'none';extraBox.textContent=extraRows.join(' · ');}
   const repairBox=$('repairCostBreakdown');if(repairBox){const rw=activeWin(),isArea=rw.curtain.type==='زبرا'||rw.curtain.type==='کرکره';repairBox.style.display=rw.mode==='repair'&&!isArea?'block':'none';if(rw.mode==='repair'&&!isArea)repairBox.textContent='دوخت: '+fmt(t.repairSewCost||0)+' · شکافت: '+fmt(t.repairRipCost||0)+' · بخار: '+fmt(t.repairSteamCost||0);}
   $('railCost').textContent=fmt(t.railCost);$('hardwareCost').textContent=fmt(t.hardwareCost);
@@ -1790,6 +1790,7 @@ function windowChoiceMissingList(w){
     if(!num(w.curtain.decorPrice)&&!num(w.curtain.decorPanelPrice))missing.push('قیمت دکوری '+label);
     if(!num(w.curtain.decorQty))missing.push('تعداد پنل دکوری '+label);
   }
+  if(w.curtain.type==='خاص'&&!num(w.curtain.customTotal))missing.push('مبلغ مدل خاص '+label);
   const railKey=w.curtain.type==='ساده'?'simpleRail':w.curtain.type==='پلیسه'?'pleatRail':w.curtain.type==='پانچ'?'punchRail':(['زبرا','کرکره','خاص'].includes(w.curtain.type)?'extraRail':null);
   const bankRail=w.curtain.type==='مینیمال'?priceBankRecords().find(p=>p.cat==='ریل'&&(p.name===w.hardware.railType||p.code===w.hardware.railType)):null;
   if(!(['زبرا','کرکره','خاص'].includes(w.curtain.type)&&!w.hardware.extraRailOn)&&!num(w.hardware.railPrice)&&!(railKey&&defaultPrice(railKey))&&!(bankRail&&num(bankRail.price)))missing.push('قیمت ریل '+label);
