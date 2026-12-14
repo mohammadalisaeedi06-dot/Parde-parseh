@@ -814,7 +814,7 @@ function calcWindow(w){
   const railUnit=num(w.hardware.railPrice)||(type==='مینیمال'?num(bankRail&&bankRail.price):(railDefaultKey?defaultPrice(railDefaultKey):0));
   const railCost=railM*railUnit;
   const manualHardware=!!w.hardware.hardwarePriceManual;
-  if(type==='مینیمال'&&!manualHardware){w.hardware.hardwarePrice=ppOriginalAutoHardwareMinimal(d.eff);}
+  if(type==='مینیمال'&&!manualHardware&&!repairMode){w.hardware.hardwarePrice=ppOriginalAutoHardwareMinimal(d.eff);}
   const hwDefaultKey=type==='ساده'?'simpleHardware':type==='پلیسه'?'pleatHardware':type==='پانچ'?'punchHardware':null;
   const hw=num(w.hardware.hardwarePrice)||(manualHardware?0:(repairMode?num(w.repair&&w.repair.hardware)||defaultPrice('repairHardware'):(hwDefaultKey?defaultPrice(hwDefaultKey):0)));
   // Original V1 automatic clip count; preserve a manually entered count.
