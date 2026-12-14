@@ -304,7 +304,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
         <div class="card">
           <div class="card-head">
             <div><h2>مشخصات مشتری</h2></div>
-            <span class="badge badge-blue oid" id="orderIdBadge">—</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn btn-white btn-small" type="button" onclick="openDefaultPrices()">تنظیمات قیمت</button><span class="badge badge-blue oid" id="orderIdBadge">—</span></div>
           </div>
 
           <div class="form-grid customer-grid">
@@ -634,6 +634,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
   </footer>
 </div>
 
+<div class="sheet-backdrop" id="defaultPricesSheet"><div class="sheet"><div class="sheet-head"><h3>قیمت‌های پیش‌فرض</h3><button class="btn btn-soft btn-small" onclick="closeSheet('defaultPricesSheet')">بستن</button></div><div class="sheet-body"><p class="hint">این مبالغ فقط جایگزین قیمت‌های خالی می‌شوند؛ قیمت دستی هر سفارش و قیمت محصول انتخاب‌شده اولویت دارد. تغییرات در همین مرورگر ذخیره می‌شود.</p>
+<details open><summary>ساده</summary><div class="form-grid"><div class="field"><label>دوخت و نوار (متری)</label><input data-default-key="simpleBand" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>ریل (متری)</label><input data-default-key="simpleRail" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره و هوکس (هر پنجره)</label><input data-default-key="simpleHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
+<details><summary>پلیسه</summary><div class="form-grid"><div class="field"><label>دوخت و نوار (متری)</label><input data-default-key="pleatBand" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>ریل (متری)</label><input data-default-key="pleatRail" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره و هوکس (هر پنجره)</label><input data-default-key="pleatHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
+<details><summary>مینیمال و پانچ</summary><div class="form-grid"><div class="field"><label>دوخت مینیمال (متری)</label><input data-default-key="minimalBand" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>دوخت پانچ (متری)</label><input data-default-key="punchBand" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>میله پانچ (متری)</label><input data-default-key="punchRail" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره و هوکس پانچ</label><input data-default-key="punchHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
+<details><summary>زبرا، کرکره و ریل اضافه</summary><div class="form-grid"><div class="field"><label>زبرا (مترمربع)</label><input data-default-key="zebraPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>آستری زبرا (مترمربع)</label><input data-default-key="zebraLining" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>کرکره (مترمربع)</label><input data-default-key="blindPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>ریل اضافه (متری)</label><input data-default-key="extraRail" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
+<details><summary>آستری</summary><div class="form-grid"><div class="field"><label>آستری ساده (متری)</label><input data-default-key="liningPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>بلک‌اوت (متری)</label><input data-default-key="blackoutPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
+<details><summary>تعمیرات تفکیکی</summary><div class="form-grid"><div class="field"><label>دوخت جدا (متری)</label><input data-default-key="repairSew" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>شکافت (متری)</label><input data-default-key="repairRip" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>بخار (مترمربع)</label><input data-default-key="repairSteam" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره، هوکس و ادوات</label><input data-default-key="repairHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details></div><div class="sheet-foot"><button class="btn btn-white" onclick="resetDefaultPrices()">بازگشت به مقادیر Original</button><button class="btn btn-primary" onclick="saveDefaultPrices()">ذخیره تنظیمات</button></div></div></div>
 <div class="sheet-backdrop" id="ordersSheet">
   <div class="sheet">
     <div class="sheet-head"><h3>آرشیو سفارش‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('ordersSheet')">بستن</button></div>
@@ -678,6 +685,7 @@ const LS_DRAFT='pp_parseh_v3_draft';
 const LS_ORDERS='pp_parseh_v3_orders';
 const LS_SEQ='pp_parseh_v3_seq';
 const LS_BANK='pricebank';
+const LS_DEFAULT_PRICES='pp_parseh_v3_default_prices';
 const LS_PRODUCTS='pp_parseh_v3_products';
 const LS_PRODUCT_SEQ='pp_parseh_v3_product_seq';
 let productImageDraft='';
@@ -1211,6 +1219,14 @@ function goSub(sub,suppressWarning){
 }
 
 
+const ORIGINAL_DEFAULT_PRICES={simpleBand:150000,simpleRail:150000,simpleHardware:100000,pleatBand:0,pleatRail:0,pleatHardware:0,minimalBand:250000,punchBand:0,punchRail:0,punchHardware:0,zebraPrice:0,zebraLining:0,blindPrice:0,extraRail:150000,liningPrice:600000,blackoutPrice:700000,repairSew:100000,repairRip:50000,repairSteam:50000,repairHardware:100000};
+function defaultPriceValues(){return Object.assign({},ORIGINAL_DEFAULT_PRICES,readJSON(LS_DEFAULT_PRICES,{}));}
+function defaultPrice(key){return Math.max(0,Number(defaultPriceValues()[key])||0);}
+function openDefaultPrices(){renderDefaultPrices();openSheet('defaultPricesSheet');}
+function renderDefaultPrices(){const values=defaultPriceValues();all('[data-default-key]').forEach(el=>{const key=el.dataset.defaultKey;if(document.activeElement!==el)el.value=values[key]?fmt(values[key]):'';});}
+function saveDefaultPriceDraft(){const values=defaultPriceValues();all('[data-default-key]').forEach(el=>{values[el.dataset.defaultKey]=num(el.value);});saveJSON(LS_DEFAULT_PRICES,values);renderTotals();}
+function saveDefaultPrices(){saveDefaultPriceDraft();renderDefaultPrices();renderChooseTotals();renderTotals();toast('قیمت‌های پیش‌فرض ذخیره شد');}
+function resetDefaultPrices(){if(!confirm('قیمت‌های پیش‌فرض به مقادیر اولیه Original برگردند؟'))return;saveJSON(LS_DEFAULT_PRICES,ORIGINAL_DEFAULT_PRICES);renderDefaultPrices();renderChooseTotals();renderTotals();toast('مقادیر اولیه بازگردانی شد');}
 function priceBankRecords(){return readJSON(LS_BANK,[]).filter(x=>x&&typeof x==='object');}
 function openPriceBank(){editingPriceBankCode='';$('priceBankSearch').value='';clearPriceBankForm();renderPriceBank();openSheet('priceBankSheet');}
 function clearPriceBankForm(){editingPriceBankCode='';$('pbCategory').value='تور/حریر';$('pbCode').value='';$('pbName').value='';$('pbPrice').value='';$('pbSaveBtn').textContent='ثبت قیمت';}
