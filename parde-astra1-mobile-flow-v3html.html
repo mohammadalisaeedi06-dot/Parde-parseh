@@ -1116,7 +1116,7 @@ function handleWindowPhotos(event,category){
   const files=Array.from(event.target.files||[]);event.target.value='';
   const w=activeWin();if(!w.photos)w.photos={measure:[],fabric:[],hardware:[]};
   const current=w.photos[category]||[],room=Math.max(0,2-current.length);
-  if(!room){toast('برای هر بخش حداکثر ۳ عکس نگه می‌داریم');return;}
+  if(!room){toast('برای هر بخش حداکثر ۲ عکس نگه می‌داریم');return;}
   const selected=files.slice(0,room);let done=0;
   selected.forEach(file=>{
     if(!file.type.startsWith('image/')){done++;return;}
@@ -1124,10 +1124,10 @@ function handleWindowPhotos(event,category){
     reader.onload=()=>{
       const img=new Image();
       img.onload=()=>{
-        const scale=Math.min(1,800/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+        const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
         canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-        try{w.photos[category].push(canvas.toDataURL('image/jpeg',0.5));}catch(e){toast('ذخیره عکس ممکن نشد');}
+        try{w.photos[category].push(canvas.toDataURL('image/jpeg',0.42));}catch(e){toast('ذخیره عکس ممکن نشد');}
         done++;if(done===selected.length){renderWindowPhotos();persist();}
       };
       img.onerror=()=>{done++;if(done===selected.length){renderWindowPhotos();persist();}};
