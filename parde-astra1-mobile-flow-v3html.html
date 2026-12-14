@@ -1672,7 +1672,7 @@ function outputText(type,o){
   else L.push('تاریخ ثبت: '+(o.customer.orderDate||'—'));
   L.push('========================================');
   if(type==='invoice'){
-    o.windows.forEach((w,i)=>{const d=calcDims(w);L.push(`${i+1}) ${w.title||'پنجره'} [${w.curtain.type}] — ${w.room||'—'}`);L.push(`عرض اجرا: ${d.eff||'—'} | ارتفاع اجرا: ${d.h?d.h.toFixed(1):'—'} | پارچه: ${w.fabric.name||w.fabric.code||'—'}`);L.push(`جمع پنجره: ${fmt(w.totals.total)} تومان`)});
+    o.windows.forEach((w,i)=>{const d=calcDims(w);L.push(`${i+1}) ${w.title||'پنجره'} [${w.curtain.type}] — ${w.room||'—'}`);L.push(`عرض اجرا: ${d.eff||'—'} | ارتفاع اجرا: ${d.h?d.h.toFixed(1):'—'} | پارچه: ${w.fabric.name||w.fabric.code||'—'}`);L.push(`پارچه: ${fmt(w.totals.fabricCost)} | آستری: ${fmt(w.totals.liningCost)} | دوخت/تعمیرات: ${fmt(w.totals.sewCost)} | دکوری: ${fmt(w.totals.decorCost)} | ریل: ${fmt(w.totals.railCost)} | ادوات: ${fmt(w.totals.hardwareCost)}`);if(w.totals.zebraLiningCost)L.push('آستری زبرا: '+fmt(w.totals.zebraLiningCost));if(w.totals.railLiningCost)L.push('ریل آستری: '+fmt(w.totals.railLiningCost));if(w.totals.shadeCost)L.push('سایه: '+fmt(w.totals.shadeCost));if(w.totals.yaraghCost)L.push('یراق: '+fmt(w.totals.yaraghCost));if(w.totals.holderCost)L.push('هولدر: '+fmt(w.totals.holderCost));L.push(`جمع پنجره: ${fmt(w.totals.total)} تومان`)});
     L.push('========================================');
     L.push('جمع پنجره‌ها: '+fmt(totals.subtotal||0));
     L.push('اجرت و لوازم نصب: '+fmt((totals.installFee||0)+(totals.installHardware||0)+(totals.transport||0)));
@@ -1706,6 +1706,9 @@ function outputText(type,o){
       }
       if(w.curtain.decorMode)L.push(`دکوری: ${w.curtain.decorName||'—'} | کد ${w.curtain.decorCode||'—'} | ${(w.totals.decorMeters||0).toFixed(2)} متر`);
       if(w.curtain.zebraLiningOn)L.push('آستری زبرا: '+fmt(w.totals.zebraLiningCost||0));
+      if(w.curtain.shadeOn)L.push('سایه: '+(w.curtain.shadeType||'—')+' | کد '+(w.curtain.shadeCode||'—')+' | متراژ '+(w.curtain.shadeMeters||0));
+      if(w.curtain.yaraghOn)L.push('یراق: '+(w.curtain.yaraghType||'—')+' | کد '+(w.curtain.yaraghCode||'—'));
+      if(w.curtain.holderOn)L.push('هولدر: '+(w.curtain.holderType||'—')+' | کد '+(w.curtain.holderCode||'—')+' | تعداد '+(w.curtain.holderQty||0));
     });
   }
   return L.join('\n');
