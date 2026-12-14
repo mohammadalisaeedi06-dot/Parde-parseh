@@ -370,6 +370,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
               <label>یادداشت مشتری</label>
               <input id="cNote" placeholder="سلیقه، حساسیت رنگ، ساعت تماس مناسب..." oninput="updateCustomer()">
             </div>
+            <div class="field"><label>شماره نصاب</label><input id="cInstallerPhone" inputmode="tel" placeholder="برای ارسال فرم نصب" oninput="updateCustomer()"></div>
+            <div class="field"><label>شماره خیاط</label><input id="cTailorPhone" inputmode="tel" placeholder="برای ارسال فرم کارگاه" oninput="updateCustomer()"></div>
           </div>
 
           <div class="install-controls">
@@ -657,7 +659,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
   <div class="sheet">
     <div class="sheet-head"><h3 id="outputTitle">خروجی</h3><button class="btn btn-soft btn-small" onclick="closeSheet('outputSheet')">بستن</button></div>
     <div class="sheet-body"><textarea id="outputText" readonly style="min-height:360px;direction:rtl"></textarea></div>
-    <div class="sheet-foot"><button class="btn btn-soft" onclick="copyOutput()">کپی</button><button class="btn btn-primary" onclick="printOutput()">پرینت</button></div>
+    <div class="sheet-foot"><div class="btn-row"><button class="btn btn-soft" onclick="copyOutput()">کپی</button><button class="btn btn-white" onclick="shareOutput()">اشتراک</button><button class="btn btn-white" onclick="sendOutputWhatsApp()">واتساپ</button><button class="btn btn-white" onclick="downloadOutputJpg()">دانلود JPG</button><button class="btn btn-primary" onclick="printOutput()">پرینت</button></div></div>
   </div>
 </div>
 
@@ -757,7 +759,7 @@ function defaultWindow(i){
 }
 function defaultDraft(){
   return {id:genUniqueCode(),
-    customer:{name:'',phones:[''],address:'',source:'',priority:'normal',orderDate:todayFa(),deliverDate:'',status:'quoted',note:'',install:true,installFee:true,installFeeMode:'percent',installFeeAmount:''},
+    customer:{name:'',phones:[''],address:'',source:'',priority:'normal',orderDate:todayFa(),deliverDate:'',status:'quoted',note:'',installerPhone:'',tailorPhone:'',install:true,installFee:true,installFeeMode:'percent',installFeeAmount:''},
     install:{ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''},
     finance:{discount:'',deposit:''},
     active:0,windows:[defaultWindow(1)],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
@@ -910,7 +912,7 @@ function fillAll(){
   $('cOrderDate').value=draft.customer.orderDate||todayFa();
   $('cDeliverDate').value=draft.customer.deliverDate||'';
   $('cStatus').value=draft.customer.status||'quoted';
-  $('cNote').value=draft.customer.note||'';
+  $('cNote').value=draft.customer.note||'';$('cInstallerPhone').value=draft.customer.installerPhone||'';$('cTailorPhone').value=draft.customer.tailorPhone||'';
   $('cInstallFeeAmount').value=draft.customer.installFeeAmount?fmt(draft.customer.installFeeAmount):'';
   renderPhones();
   $('oLadder').checked=!!draft.install.ladder;
@@ -978,7 +980,7 @@ function updateCustomer(){
   draft.customer.orderDate=$('cOrderDate').value.trim();
   draft.customer.deliverDate=$('cDeliverDate').value.trim();
   draft.customer.status=selectedStatus;
-  draft.customer.note=$('cNote').value.trim();
+  draft.customer.note=$('cNote').value.trim();draft.customer.installerPhone=$('cInstallerPhone').value.trim();draft.customer.tailorPhone=$('cTailorPhone').value.trim();
   draft.customer.installFeeMode=draft.customer.installFeeMode||(draft.customer.installFee?'percent':'agreed');
   draft.customer.installFee=draft.customer.installFeeMode==='percent';
   draft.customer.installFeeAmount=num($('cInstallFeeAmount').value);
@@ -1637,7 +1639,9 @@ function outputText(type,o){
   return L.join('\n');
 }
 
+let currentOutputType='invoice';
 function openOutput(type){
+  currentOutputType=type;
   const title={
     invoice:'پیش‌فاکتور',
     workshop:'فرم کارگاه',
@@ -1650,6 +1654,7 @@ function openOutput(type){
 }
 
 function openSavedOutput(id,type){
+  currentOutputType=type;
   const o=readJSON(LS_ORDERS,[]).find(x=>x.id===id);
   if(!o)return;
   $('outputTitle').textContent={
@@ -1663,6 +1668,48 @@ function openSavedOutput(id,type){
   openSheet('outputSheet');
 }
 
+function outputPhoneForType(){
+  const c=draft.customer||{};
+  if(currentOutputType==='install')return c.installerPhone||'';
+  if(currentOutputType==='workshop')return c.tailorPhone||'';
+  return (c.phones||[])[0]||'';
+}
+function sendOutputWhatsApp(){
+  const phone=normalDigits(String(outputPhoneForType()||'')).replace(/[^0-9]/g,'');
+  const normalized=phone?(phone.startsWith('0')?'98'+phone.slice(1):phone):'';
+  if((currentOutputType==='install'||currentOutputType==='workshop')&&!normalized){toast('شماره نصاب یا خیاط را در مشخصات مشتری ثبت کن');return;}
+  const url='https://wa.me/'+(normalized||'')+'?text='+encodeURIComponent($('outputText').value);
+  window.open(url,'_blank','noopener');
+}
+async function shareOutput(){
+  const text=$('outputText').value;
+  if(navigator.share){try{await navigator.share({title:$('outputTitle').textContent,text});}catch(e){}}
+  else copyOutput();
+}
+function downloadOutputJpg(){
+  const lines=$('outputText').value.split(/\r?\n/),width=1080,margin=58,font='28px Tahoma,Arial,sans-serif',lineHeight=44,maxWidth=width-margin*2;
+  const measure=document.createElement('canvas').getContext('2d');measure.font=font;
+  const wrapped=[];
+  lines.forEach(line=>{
+    if(!line){wrapped.push('');return;}
+    let current='';
+    String(line).split(/\s+/).forEach(word=>{
+      const test=current?current+' '+word:word;
+      if(current&&measure.measureText(test).width>maxWidth){wrapped.push(current);current=word;}else current=test;
+    });
+    if(current)wrapped.push(current);
+  });
+  const height=Math.max(500,margin*2+100+wrapped.length*lineHeight),canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
+  ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#172b43';ctx.font='bold 38px Tahoma,Arial,sans-serif';ctx.fillText('پرده پارسه',width-margin,margin+38);
+  ctx.font=font;ctx.fillStyle='#243447';
+  let y=margin+105;wrapped.forEach(line=>{ctx.fillText(line,width-margin,y);y+=lineHeight;});
+  canvas.toBlob(blob=>{
+    if(!blob){toast('ساخت تصویر ممکن نشد');return;}
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Parde-Parseh-'+(draft.id||'output')+'.jpg';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  },'image/jpeg',0.92);
+}
 async function copyOutput(){
   const text=$('outputText').value;
   try{
