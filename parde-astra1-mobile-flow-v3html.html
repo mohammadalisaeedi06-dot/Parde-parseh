@@ -304,7 +304,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
         <div class="card">
           <div class="card-head">
             <div><h2>مشخصات مشتری</h2></div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn btn-white btn-small" type="button" onclick="openDefaultPrices()">تنظیمات قیمت</button><span class="badge badge-blue oid" id="orderIdBadge">—</span></div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn btn-white btn-small" type="button" onclick="openDefaultPrices()">قیمت‌ها</button><button class="btn btn-white btn-small" type="button" onclick="openStats()">آمار</button><button class="btn btn-white btn-small" type="button" onclick="openBackup()">پشتیبان</button><button class="btn btn-white btn-small" type="button" onclick="openHelp()">راهنما</button><span class="badge badge-blue oid" id="orderIdBadge">—</span></div>
           </div>
 
           <div class="form-grid customer-grid">
@@ -641,6 +641,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 <details><summary>زبرا، کرکره و ریل اضافه</summary><div class="form-grid"><div class="field"><label>زبرا (مترمربع)</label><input data-default-key="zebraPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>آستری زبرا (مترمربع)</label><input data-default-key="zebraLining" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>کرکره (مترمربع)</label><input data-default-key="blindPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>ریل اضافه (متری)</label><input data-default-key="extraRail" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
 <details><summary>آستری</summary><div class="form-grid"><div class="field"><label>آستری ساده (متری)</label><input data-default-key="liningPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>بلک‌اوت (متری)</label><input data-default-key="blackoutPrice" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details>
 <details><summary>تعمیرات تفکیکی</summary><div class="form-grid"><div class="field"><label>دوخت جدا (متری)</label><input data-default-key="repairSew" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>شکافت (متری)</label><input data-default-key="repairRip" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>بخار (مترمربع)</label><input data-default-key="repairSteam" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره، هوکس و ادوات</label><input data-default-key="repairHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details></div><div class="sheet-foot"><button class="btn btn-white" onclick="resetDefaultPrices()">بازگشت به مقادیر Original</button><button class="btn btn-primary" onclick="saveDefaultPrices()">ذخیره تنظیمات</button></div></div></div>
+<div class="sheet-backdrop" id="statsSheet"><div class="sheet"><div class="sheet-head"><h3>آمار سفارش‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('statsSheet')">بستن</button></div><div class="sheet-body" id="statsBody"></div></div></div>
+<div class="sheet-backdrop" id="backupSheet"><div class="sheet"><div class="sheet-head"><h3>پشتیبان‌گیری و بازیابی</h3><button class="btn btn-soft btn-small" onclick="closeSheet('backupSheet')">بستن</button></div><div class="sheet-body"><p class="hint">فایل پشتیبان شامل سفارش‌ها، پیش‌نویس، بانک قیمت، بانک محصولات و تنظیمات این برنامه است. فایل را در جای امن نگه دار؛ اطلاعات روی همین مرورگر ذخیره می‌شوند.</p><div class="btn-row"><button class="btn btn-primary" onclick="downloadBackup()">دانلود پشتیبان کامل JSON</button><label class="btn btn-white btn-small">انتخاب فایل برای بازیابی<input id="backupRestoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackupFile(event)"></label></div><p class="hint" id="backupStatus">آخرین پشتیبان در همین دستگاه ثبت نشده است.</p></div></div></div>
+<div class="sheet-backdrop" id="helpSheet"><div class="sheet"><div class="sheet-head"><h3>راهنمای سریع Astra</h3><button class="btn btn-soft btn-small" onclick="closeSheet('helpSheet')">بستن</button></div><div class="sheet-body"><div class="review-item"><b>۱. ثبت مشتری</b><p>نام، تلفن، آدرس و نحوه آشنایی را وارد کن. فیلدهای ضروری با رنگ قرمز مشخص می‌شوند و پس از تکمیل سبز می‌شوند.</p></div><div class="review-item"><b>۲. اندازه‌گیری</b><p>فضا و پنجره‌ها را تعریف کن. عرض اجرا مبنای محاسبه است؛ ارتفاع از اندازه‌های ثبت‌شده محاسبه می‌شود.</p></div><div class="review-item"><b>۳. انتخاب و قیمت‌گذاری</b><p>پارچه را از بانک محصولات یا آرشیو قیمت انتخاب کن. قیمت‌های دستی هر سفارش بر قیمت پیش‌فرض اولویت دارند. تنظیمات قیمت پیش‌فرض از دکمه «قیمت‌ها» قابل ویرایش است.</p></div><div class="review-item"><b>۴. تأیید و ذخیره</b><p>پیش از ذخیره، موارد ناقص بررسی می‌شوند. سفارش‌ها در آرشیو قابل بازکردن، ویرایش، حذف و مشاهده QR هستند.</p></div><div class="review-item"><b>بانک و بارکد</b><p>کد محصول را وارد یا اسکن کن. اسکن دوربین به مرورگر سازگار و اتصال امن HTTPS یا localhost نیاز دارد. چاپ بارکد به چاپگر و تنظیمات چاپ دستگاه وابسته است.</p></div><div class="review-item"><b>ذخیره‌سازی</b><p>داده‌ها فعلاً در حافظه مرورگر همین دستگاه هستند و بین گوشی و کامپیوتر همگام نمی‌شوند. مرتب فایل پشتیبان JSON بگیر.</p></div></div></div></div>
 <div class="sheet-backdrop" id="ordersSheet">
   <div class="sheet">
     <div class="sheet-head"><h3>آرشیو سفارش‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('ordersSheet')">بستن</button></div>
@@ -1234,6 +1237,40 @@ function renderDefaultPrices(){const values=defaultPriceValues();all('[data-defa
 function saveDefaultPriceDraft(){const values=defaultPriceValues();all('[data-default-key]').forEach(el=>{values[el.dataset.defaultKey]=num(el.value);});saveJSON(LS_DEFAULT_PRICES,values);renderTotals();}
 function saveDefaultPrices(){saveDefaultPriceDraft();renderDefaultPrices();renderChooseTotals();renderTotals();toast('قیمت‌های پیش‌فرض ذخیره شد');}
 function resetDefaultPrices(){if(!confirm('قیمت‌های پیش‌فرض به مقادیر اولیه Original برگردند؟'))return;saveJSON(LS_DEFAULT_PRICES,ORIGINAL_DEFAULT_PRICES);renderDefaultPrices();renderChooseTotals();renderTotals();toast('مقادیر اولیه بازگردانی شد');}
+function openStats(){renderStats();openSheet('statsSheet');}
+function renderStats(){
+  const orders=readJSON(LS_ORDERS,[]),now=new Date(),month=now.getFullYear()+'-'+(now.getMonth()+1);
+  let monthCount=0,monthTotal=0,allTotal=0,settled=0,active=0;
+  orders.forEach(o=>{const t=o.totals||{};const amount=Number(t.invoice??t.subtotal??t.remain)||0;allTotal+=amount;const d=new Date(o.updatedAt||o.createdAt||0);if(!isNaN(d)&&d.getFullYear()+'-'+(d.getMonth()+1)===month){monthCount++;monthTotal+=amount;}if(o.customer&&o.customer.status==='settled')settled++;else active++;});
+  $('statsBody').innerHTML='<div class="mini-row"><span>تعداد کل سفارش‌های آرشیو</span><b>'+orders.length+'</b></div><div class="mini-row"><span>مجموع مبلغ سفارش‌های آرشیو</span><b class="money">'+fmt(allTotal)+' تومان</b></div><div class="mini-row"><span>سفارش‌های ماه جاری</span><b>'+monthCount+' · '+fmt(monthTotal)+' تومان</b></div><div class="mini-row"><span>تسویه‌شده / فعال</span><b>'+settled+' / '+active+'</b></div><p class="hint">آمار بر اساس سفارش‌های موجود در آرشیو این مرورگر است؛ این گزارش جایگزین حسابداری دریافت‌ها، چک‌ها و بدهی‌ها نیست.</p>';
+}
+function openBackup(){openSheet('backupSheet');}
+function appBackupKeys(){return [LS_DRAFT,LS_ORDERS,LS_SEQ,LS_BANK,LS_PRODUCTS,LS_PRODUCT_SEQ,LS_DEFAULT_PRICES,'crm_customers'];}
+function downloadBackup(){
+  const data={app:'Parde Parseh Astra V3',schema:1,exportedAt:new Date().toISOString(),storage:{}};
+  appBackupKeys().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v;});
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Parde-Parseh-Backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('backupStatus').textContent='پشتیبان ساخته شد: '+new Date().toLocaleString('fa-IR');
+}
+function restoreBackupFile(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(String(reader.result||''));
+      if(data.app!=='Parde Parseh Astra V3'||!data.storage||typeof data.storage!=='object')throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+      if(!confirm('بازیابی اطلاعات انجام شود؟ اطلاعات فعلی این برنامه در این مرورگر با اطلاعات فایل جایگزین می‌شوند.'))return;
+      appBackupKeys().forEach(k=>localStorage.removeItem(k));
+      appBackupKeys().forEach(k=>{if(typeof data.storage[k]==='string')localStorage.setItem(k,data.storage[k]);});
+      alert('بازیابی انجام شد. برنامه برای بارگذاری اطلاعات مجدداً باز می‌شود.');location.reload();
+    }catch(e){alert('بازیابی ناموفق بود: '+e.message);}
+    finally{event.target.value='';}
+  };
+  reader.onerror=()=>alert('خواندن فایل ممکن نشد.');
+  reader.readAsText(file);
+}
+function openHelp(){openSheet('helpSheet');}
 function priceBankRecords(){return readJSON(LS_BANK,[]).filter(x=>x&&typeof x==='object');}
 function openPriceBank(){editingPriceBankCode='';$('priceBankSearch').value='';clearPriceBankForm();renderPriceBank();openSheet('priceBankSheet');}
 function clearPriceBankForm(){editingPriceBankCode='';$('pbCategory').value='تور/حریر';$('pbCode').value='';$('pbName').value='';$('pbPrice').value='';$('pbSaveBtn').textContent='ثبت قیمت';}
