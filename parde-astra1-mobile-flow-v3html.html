@@ -512,7 +512,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
               <div class="field"><label>تعداد پنل دکوری</label><input id="decorQty" inputmode="numeric" placeholder="مثلاً ۲" oninput="updateCurtain()"></div>
               <div class="field" id="decChinWrap" style="display:none"><label>تعداد چین هر پنل دکوری</label><input id="decChinCount" inputmode="numeric" placeholder="پیش‌فرض ۵" oninput="updateCurtain()"></div>
               <div class="field full"><label>توضیح پرده</label><input id="curtainNotes" placeholder="رنگ حلقه، نوع دوخت، نکته کارگاه..." oninput="updateCurtain()"></div><div class="field full" id="minimalAdvancedFields" style="display:none"><details><summary>جزئیات دکوری مینیمال، سایه و یراق</summary><div class="form-grid" style="margin-top:8px"><div class="field"><label>مصرف دکوری هر پنل (متر)</label><input id="decorMetersPerPanel" inputmode="decimal" oninput="updateCurtain()"></div><div class="field"><label>عرض بولت دکوری</label><select id="decorBolt" onchange="updateCurtain()"><option value="150">۱۵۰ سانت</option><option value="300">۳۰۰ سانت</option></select></div><div class="field"><label>قیمت هر پنل دکوری</label><input id="decorPanelPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><div class="field"><label>نام دکوری</label><input id="decorName" oninput="updateCurtain()"></div><div class="field"><label>کد دکوری</label><input id="decorCode" oninput="updateCurtain()"></div><div class="field full"><label>توضیحات دکوری</label><input id="decorNotes" oninput="updateCurtain()"></div><div class="field"><label>ریل دکوری جدا</label><input id="decorRailType" oninput="updateCurtain()"></div><div class="field"><label>قیمت کل ریل دکوری</label><input id="decorRailPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><div class="field"><label>قیمت ریل آستری</label><input id="railLiningPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><label class="check"><input id="shadeOn" type="checkbox" onchange="updateCurtain()"> سایه دارد</label><div class="field"><label>متراژ سایه</label><input id="shadeMeters" inputmode="decimal" oninput="updateCurtain()"></div><div class="field"><label>قیمت متری سایه</label><input id="shadePrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><div class="field"><label>نوع سایه</label><input id="shadeType" oninput="updateCurtain()"></div><div class="field"><label>کد سایه</label><input id="shadeCode" oninput="updateCurtain()"></div><label class="check"><input id="yaraghOn" type="checkbox" onchange="updateCurtain()"> یراق دارد</label><div class="field"><label>نوع یراق</label><input id="yaraghType" oninput="updateCurtain()"></div><div class="field"><label>کد یراق</label><input id="yaraghCode" oninput="updateCurtain()"></div><div class="field"><label>قیمت یراق</label><input id="yaraghPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><label class="check"><input id="holderOn" type="checkbox" onchange="updateCurtain()"> هولدر دارد</label><div class="field"><label>نوع هولدر</label><input id="holderType" oninput="updateCurtain()"></div><div class="field"><label>کد هولدر</label><input id="holderCode" oninput="updateCurtain()"></div><div class="field"><label>تعداد هولدر</label><input id="holderQty" inputmode="numeric" oninput="updateCurtain()"></div><div class="field"><label>قیمت هر هولدر</label><input id="holderPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div></div></details></div>
-<div class="field full" id="customFields" style="display:none"><label>مدل خاص</label><div class="form-grid"><div class="field"><label>مبلغ دستی کل</label><input id="customTotal" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><div class="field"><label>توضیح</label><input id="customNote" oninput="updateCurtain()"></div></div></div>
+<div class="field full" id="customFields" style="display:none"><label>مدل خاص</label><div class="form-grid"><div class="field"><label>مبلغ دستی کل</label><input id="customTotal" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><div class="field"><label>توضیح</label><input id="customNote" oninput="updateCurtain()"></div></div></div><div class="field full" id="zebraAdvancedFields" style="display:none"><details><summary>تنظیمات زبرا و کرکره</summary><div class="form-grid" style="margin-top:8px"><label class="check"><input id="zebraLiningOn" type="checkbox" onchange="updateCurtain()"> آستری / بلک‌اوت زبرا دارد</label><div class="field"><label>قیمت آستری زبرا (مترمربع)</label><input id="zebraLiningPrice" inputmode="numeric" oninput="moneyInput(this);updateCurtain()"></div><label class="check"><input id="zebraDualMechanism" type="checkbox" onchange="updateCurtain()"> مکانیزم دوگانه</label></div></details></div>
             </div>
           </div>
           <div class="card amount-card">
@@ -530,7 +530,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
                 <label>محل نصب</label>
                 <div class="segment"><button id="mountWall" class="active" onclick="setMount('دیوار')">دیواری</button><button id="mountCeil" onclick="setMount('سقف')">سقفی</button></div>
               </div>
-              <div class="field"><label>نوع ریل</label><input id="railType" placeholder="مثلاً رویال سفید" oninput="updateHardware()"></div>
+              <div class="field full" id="extraRailToggle" style="display:none"><label class="check"><input id="extraRailOn" type="checkbox" onchange="updateHardware()"> ریل اضافه برای این مدل لازم است</label></div><div class="field"><label>نوع ریل</label><input id="railType" placeholder="مثلاً رویال سفید" oninput="updateHardware()"></div>
               <div class="field"><label>قیمت متری ریل <span class="star">*</span></label><input id="railPrice" class="req" inputmode="numeric" placeholder="قیمت را وارد کن" oninput="moneyInput(this);updateHardware()"></div>
               <div class="field"><label>ادوات نصب (گیره/هوکس)</label><input id="hardwarePrice" inputmode="numeric" placeholder="خودکار بر اساس عرض؛ قابل ویرایش" oninput="moneyInput(this);updateHardware(true)"></div>
               <div class="field"><label>تعداد گیره مینیمال</label><input id="clipCount" inputmode="numeric" placeholder="اختیاری" oninput="updateHardware(false,true)"></div>
@@ -751,8 +751,8 @@ function qrInto(el,text,size){
 function defaultWindow(i){
   return {id:uid(),room:'سالن',title:'سالن '+i,mode:'new',repair:{sew:'',rip:'',steam:'',hardware:''},fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
     fabric:{code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''},
-    curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',decChinCount:5,decorMetersPerPanel:'',decorBolt:'150',decorPanelPrice:'',decorName:'',decorCode:'',decorNotes:'',decorRailType:'',decorRailPrice:'',railLiningPrice:'',shadeOn:false,shadeMeters:'',shadePrice:'',shadeType:'',shadeCode:'',yaraghOn:false,yaraghType:'',yaraghCode:'',yaraghPrice:'',holderOn:false,holderType:'',holderCode:'',holderQty:'',holderPrice:'',customTotal:'',customNote:'',notes:''},
-    hardware:{railType:'',railPrice:'',hardwarePrice:'',hardwarePriceManual:false,clipCount:'',clipCountManual:false,railPiece:'یک‌تکه',notes:''},
+    curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',decChinCount:5,decorMetersPerPanel:'',decorBolt:'150',decorPanelPrice:'',decorName:'',decorCode:'',decorNotes:'',decorRailType:'',decorRailPrice:'',railLiningPrice:'',shadeOn:false,shadeMeters:'',shadePrice:'',shadeType:'',shadeCode:'',yaraghOn:false,yaraghType:'',yaraghCode:'',yaraghPrice:'',holderOn:false,holderType:'',holderCode:'',holderQty:'',holderPrice:'',customTotal:'',customNote:'',zebraLiningOn:false,zebraLiningPrice:'',zebraDualMechanism:false,notes:''},
+    hardware:{railType:'',railPrice:'',extraRailOn:false,hardwarePrice:'',hardwarePriceManual:false,clipCount:'',clipCountManual:false,railPiece:'یک‌تکه',notes:''},
     totals:{fabricMeters:0,fabricCost:0,liningCost:0,sewCost:0,decorCost:0,railCost:0,hardwareCost:0,total:0}};
 }
 function defaultDraft(){
@@ -803,7 +803,9 @@ function calcWindow(w){
   const decTotal=decCount*autoDecMeters;
   const torNet=decEnabled&&w.curtain.decorMode==='straight'?Math.max(baseQty-decTotal,0):baseQty;
   const fabricMeters=isMinimal?torNet:baseQty;
-  const fabricCost=(type==='خاص'?num(w.curtain.customTotal):fabricMeters*num(w.fabric.price));
+  const fabricUnit=num(w.fabric.price)||(type==='زبرا'?defaultPrice('zebraPrice'):type==='کرکره'?defaultPrice('blindPrice'):0);
+  const fabricCost=(type==='خاص'?num(w.curtain.customTotal):fabricMeters*fabricUnit);
+  const zebraLiningCost=type==='زبرا'&&w.curtain.zebraLiningOn?d.area*(num(w.curtain.zebraLiningPrice)||defaultPrice('zebraLining')):0;
   const liningDefault=w.fabric.liningType==='blackout'?defaultPrice('blackoutPrice'):defaultPrice('liningPrice');
   const liningCost=w.fabric.liningType?(railM+.2)*(num(w.fabric.liningPrice)||liningDefault):0;
   const sewDefaultKey=type==='ساده'?'simpleBand':type==='پلیسه'?'pleatBand':type==='پانچ'?'punchBand':isMinimal?'minimalBand':null;
@@ -816,7 +818,7 @@ function calcWindow(w){
   const railDefaultKey=type==='ساده'?'simpleRail':type==='پلیسه'?'pleatRail':type==='پانچ'?'punchRail':(isArea||type==='خاص'?'extraRail':null);
   const bankRail=isMinimal?priceBankRecords().find(p=>p.cat==='ریل'&&(p.name===w.hardware.railType||p.code===w.hardware.railType)):null;
   const railUnit=num(w.hardware.railPrice)||(isMinimal?num(bankRail&&bankRail.price):(railDefaultKey?defaultPrice(railDefaultKey):0));
-  const railCost=railM*railUnit;
+  const railCost=(isArea||type==='خاص')?(w.hardware.extraRailOn?railM*railUnit:0):railM*railUnit;
   const manualHardware=!!w.hardware.hardwarePriceManual;
   const autoMinimalHardware=ppOriginalAutoHardwareMinimal(d.eff);
   if(isMinimal&&!manualHardware&&!repairMode)w.hardware.hardwarePrice=autoMinimalHardware;
@@ -837,8 +839,8 @@ function calcWindow(w){
     originalClip=ppOriginalComputeClipCount(d.eff,w.hardware.railPiece||'یک‌تکه',decEnabled&&w.curtain.decorMode==='straight',decCount,Math.max(1,num(w.curtain.decChinCount)||5));
     if(!manualClip)w.hardware.clipCount=String(originalClip.total);
   }
-  const total=fabricCost+liningCost+sewCost+decorCost+railCost+railLiningCost+shadeCost+yaraghCost+holderCost+hw+decRailCost;
-  w.totals={fabricMeters,fabricCost,liningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,railLiningCost,shadeCost,yaraghCost,holderCost,decRailCost,hardwareCost:hw,originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',decorMeters:decTotal,torMeters:torNet,total};
+  const total=fabricCost+liningCost+zebraLiningCost+sewCost+decorCost+railCost+railLiningCost+shadeCost+yaraghCost+holderCost+hw+decRailCost;
+  w.totals={fabricMeters,fabricCost,liningCost,zebraLiningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,railLiningCost,shadeCost,yaraghCost,holderCost,decRailCost,hardwareCost:hw,originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',decorMeters:decTotal,torMeters:torNet,total};
   return w.totals;
 }
 
@@ -956,9 +958,9 @@ function fillWindow(){
   $('liningType').value=w.fabric.liningType||'';$('liningPrice').value=w.fabric.liningPrice?fmt(w.fabric.liningPrice):'';$('liningName').value=w.fabric.liningName||'';
   $('curtainType').value=w.curtain.type||'مینیمال';$('chin').value=w.curtain.chin||'';$('sewPrice').value=w.curtain.sewPrice?fmt(w.curtain.sewPrice):'';
   $('decorMode').value=w.curtain.decorMode||'';$('decorPrice').value=w.curtain.decorPrice?fmt(w.curtain.decorPrice):'';$('decorQty').value=w.curtain.decorQty||'';$('decChinCount').value=w.curtain.decChinCount??5;$('decChinWrap').style.display=(w.curtain.decorMode==='straight'&&num(w.curtain.decorQty)>0)?'block':'none';$('curtainNotes').value=w.curtain.notes||'';
-  const cm=w.curtain;$('decorMetersPerPanel').value=cm.decorMetersPerPanel||'';$('decorBolt').value=cm.decorBolt||'150';$('decorPanelPrice').value=cm.decorPanelPrice?fmt(cm.decorPanelPrice):'';$('decorName').value=cm.decorName||'';$('decorCode').value=cm.decorCode||'';$('decorNotes').value=cm.decorNotes||'';$('decorRailType').value=cm.decorRailType||'';$('decorRailPrice').value=cm.decorRailPrice?fmt(cm.decorRailPrice):'';$('railLiningPrice').value=cm.railLiningPrice?fmt(cm.railLiningPrice):'';$('shadeOn').checked=!!cm.shadeOn;$('shadeMeters').value=cm.shadeMeters||'';$('shadePrice').value=cm.shadePrice?fmt(cm.shadePrice):'';$('shadeType').value=cm.shadeType||'';$('shadeCode').value=cm.shadeCode||'';$('yaraghOn').checked=!!cm.yaraghOn;$('yaraghType').value=cm.yaraghType||'';$('yaraghCode').value=cm.yaraghCode||'';$('yaraghPrice').value=cm.yaraghPrice?fmt(cm.yaraghPrice):'';$('holderOn').checked=!!cm.holderOn;$('holderType').value=cm.holderType||'';$('holderCode').value=cm.holderCode||'';$('holderQty').value=cm.holderQty||'';$('holderPrice').value=cm.holderPrice?fmt(cm.holderPrice):'';$('customTotal').value=cm.customTotal?fmt(cm.customTotal):'';$('customNote').value=cm.customNote||'';$('minimalAdvancedFields').style.display=cm.type==='مینیمال'?'block':'none';$('customFields').style.display=cm.type==='خاص'?'block':'none';
+  const cm=w.curtain;$('decorMetersPerPanel').value=cm.decorMetersPerPanel||'';$('decorBolt').value=cm.decorBolt||'150';$('decorPanelPrice').value=cm.decorPanelPrice?fmt(cm.decorPanelPrice):'';$('decorName').value=cm.decorName||'';$('decorCode').value=cm.decorCode||'';$('decorNotes').value=cm.decorNotes||'';$('decorRailType').value=cm.decorRailType||'';$('decorRailPrice').value=cm.decorRailPrice?fmt(cm.decorRailPrice):'';$('railLiningPrice').value=cm.railLiningPrice?fmt(cm.railLiningPrice):'';$('shadeOn').checked=!!cm.shadeOn;$('shadeMeters').value=cm.shadeMeters||'';$('shadePrice').value=cm.shadePrice?fmt(cm.shadePrice):'';$('shadeType').value=cm.shadeType||'';$('shadeCode').value=cm.shadeCode||'';$('yaraghOn').checked=!!cm.yaraghOn;$('yaraghType').value=cm.yaraghType||'';$('yaraghCode').value=cm.yaraghCode||'';$('yaraghPrice').value=cm.yaraghPrice?fmt(cm.yaraghPrice):'';$('holderOn').checked=!!cm.holderOn;$('holderType').value=cm.holderType||'';$('holderCode').value=cm.holderCode||'';$('holderQty').value=cm.holderQty||'';$('holderPrice').value=cm.holderPrice?fmt(cm.holderPrice):'';$('customTotal').value=cm.customTotal?fmt(cm.customTotal):'';$('customNote').value=cm.customNote||'';$('zebraLiningOn').checked=!!cm.zebraLiningOn;$('zebraLiningPrice').value=cm.zebraLiningPrice?fmt(cm.zebraLiningPrice):'';$('zebraDualMechanism').checked=!!cm.zebraDualMechanism;$('minimalAdvancedFields').style.display=cm.type==='مینیمال'?'block':'none';$('customFields').style.display=cm.type==='خاص'?'block':'none';$('zebraAdvancedFields').style.display=cm.type==='زبرا'?'block':'none';$('extraRailToggle').style.display=['زبرا','کرکره','خاص'].includes(cm.type)?'block':'none';
   setMount(w.mount||'دیوار',false);
-  $('railType').value=w.hardware.railType||'';$('railPrice').value=w.hardware.railPrice?fmt(w.hardware.railPrice):'';
+  $('railType').value=w.hardware.railType||'';$('railPrice').value=w.hardware.railPrice?fmt(w.hardware.railPrice):'';$('extraRailOn').checked=!!w.hardware.extraRailOn;$('extraRailToggle').style.display=['زبرا','کرکره','خاص'].includes(w.curtain.type)?'block':'none';
   $('hardwarePrice').value=w.hardware.hardwarePrice?fmt(w.hardware.hardwarePrice):'';$('clipCount').value=w.hardware.clipCount||'';
   $('railPiece').value=w.hardware.railPiece||'یک‌تکه';$('hardwareNotes').value=w.hardware.notes||'';
   renderMeasurement();renderChooseTotals();validateAll();
@@ -1080,12 +1082,13 @@ function updateCurtain(){
   w.curtain.type=$('curtainType').value;w.curtain.chin=num($('chin').value);w.curtain.sewPrice=num($('sewPrice').value);
   w.curtain.decorMode=$('decorMode').value;w.curtain.decorPrice=num($('decorPrice').value);w.curtain.decorQty=num($('decorQty').value);w.curtain.decChinCount=Math.max(1,num($('decChinCount').value)||5);$('decChinWrap').style.display=(w.curtain.decorMode==='straight'&&w.curtain.decorQty>0)?'block':'none';
   Object.assign(w.curtain,{decorMetersPerPanel:$('decorMetersPerPanel').value,decorBolt:$('decorBolt').value,decorPanelPrice:num($('decorPanelPrice').value),decorName:$('decorName').value.trim(),decorCode:$('decorCode').value.trim(),decorNotes:$('decorNotes').value.trim(),decorRailType:$('decorRailType').value.trim(),decorRailPrice:num($('decorRailPrice').value),railLiningPrice:num($('railLiningPrice').value),shadeOn:$('shadeOn').checked,shadeMeters:$('shadeMeters').value,shadePrice:num($('shadePrice').value),shadeType:$('shadeType').value.trim(),shadeCode:$('shadeCode').value.trim(),yaraghOn:$('yaraghOn').checked,yaraghType:$('yaraghType').value.trim(),yaraghCode:$('yaraghCode').value.trim(),yaraghPrice:num($('yaraghPrice').value),holderOn:$('holderOn').checked,holderType:$('holderType').value.trim(),holderCode:$('holderCode').value.trim(),holderQty:$('holderQty').value,holderPrice:num($('holderPrice').value),customTotal:num($('customTotal').value),customNote:$('customNote').value.trim()});
-  $('minimalAdvancedFields').style.display=w.curtain.type==='مینیمال'?'block':'none';$('customFields').style.display=w.curtain.type==='خاص'?'block':'none';w.curtain.notes=$('curtainNotes').value.trim();
+  $('minimalAdvancedFields').style.display=w.curtain.type==='مینیمال'?'block':'none';$('customFields').style.display=w.curtain.type==='خاص'?'block':'none';$('zebraAdvancedFields').style.display=w.curtain.type==='زبرا'?'block':'none';$('extraRailToggle').style.display=['زبرا','کرکره','خاص'].includes(w.curtain.type)?'block':'none';
+  Object.assign(w.curtain,{zebraLiningOn:$('zebraLiningOn').checked,zebraLiningPrice:num($('zebraLiningPrice').value),zebraDualMechanism:$('zebraDualMechanism').checked});w.curtain.notes=$('curtainNotes').value.trim();
   renderChooseTotals();persist();
 }
 function updateHardware(manualPriceEdit=false,manualClipEdit=false){
   const w=activeWin();
-  w.hardware.railType=$('railType').value.trim();w.hardware.railPrice=num($('railPrice').value);
+  w.hardware.railType=$('railType').value.trim();w.hardware.railPrice=num($('railPrice').value);w.hardware.extraRailOn=$('extraRailOn').checked;
   if(manualPriceEdit)w.hardware.hardwarePriceManual=String($('hardwarePrice').value||'').trim().length>0;
   w.hardware.hardwarePrice=num($('hardwarePrice').value);w.hardware.clipCount=$('clipCount').value;if(manualClipEdit)w.hardware.clipCountManual=String($('clipCount').value||'').trim().length>0;
   w.hardware.railPiece=$('railPiece').value;w.hardware.notes=$('hardwareNotes').value.trim();
@@ -1770,7 +1773,8 @@ function windowChoiceMissingList(w){
   const missing=[];
   const label=w.title||'پنجره';
   const isArea=w.curtain.type==='زبرا'||w.curtain.type==='کرکره';
-  if(!num(w.fabric.price))missing.push('قیمت پارچه '+label);
+  const fabricDefault=w.curtain.type==='زبرا'?defaultPrice('zebraPrice'):w.curtain.type==='کرکره'?defaultPrice('blindPrice'):0;
+  if(w.curtain.type!=='خاص'&&!num(w.fabric.price)&&!fabricDefault)missing.push('قیمت پارچه '+label);
   if(!isArea){
     if(!num(w.curtain.chin)&&w.curtain.type!=='مینیمال')missing.push('ضریب چین '+label);
     const sewKey=w.curtain.type==='ساده'?'simpleBand':w.curtain.type==='پلیسه'?'pleatBand':w.curtain.type==='پانچ'?'punchBand':w.curtain.type==='مینیمال'?'minimalBand':null;
@@ -1788,7 +1792,8 @@ function windowChoiceMissingList(w){
   }
   const railKey=w.curtain.type==='ساده'?'simpleRail':w.curtain.type==='پلیسه'?'pleatRail':w.curtain.type==='پانچ'?'punchRail':(['زبرا','کرکره','خاص'].includes(w.curtain.type)?'extraRail':null);
   const bankRail=w.curtain.type==='مینیمال'?priceBankRecords().find(p=>p.cat==='ریل'&&(p.name===w.hardware.railType||p.code===w.hardware.railType)):null;
-  if(!num(w.hardware.railPrice)&&!(railKey&&defaultPrice(railKey))&&!(bankRail&&num(bankRail.price)))missing.push('قیمت ریل '+label);
+  if(!(['زبرا','کرکره','خاص'].includes(w.curtain.type)&&!w.hardware.extraRailOn)&&!num(w.hardware.railPrice)&&!(railKey&&defaultPrice(railKey))&&!(bankRail&&num(bankRail.price)))missing.push('قیمت ریل '+label);
+  if(w.curtain.type==='زبرا'&&w.curtain.zebraLiningOn&&!num(w.curtain.zebraLiningPrice)&&!defaultPrice('zebraLining'))missing.push('قیمت آستری زبرا '+label);
   return missing;
 }
 function windowMissingList(w){
@@ -1976,6 +1981,8 @@ function init(){
 
     if(!w.repair)w.repair={sew:'',rip:'',steam:'',hardware:''};
     if(!w.curtain.decorBolt)w.curtain.decorBolt='150';
+    if(w.curtain.zebraLiningOn==null)w.curtain.zebraLiningOn=false;if(w.curtain.zebraDualMechanism==null)w.curtain.zebraDualMechanism=false;
+    if(w.hardware.extraRailOn==null)w.hardware.extraRailOn=!!num(w.hardware.railPrice);
     if(w.curtain.shadeOn==null)w.curtain.shadeOn=false;if(w.curtain.yaraghOn==null)w.curtain.yaraghOn=false;if(w.curtain.holderOn==null)w.curtain.holderOn=false;
     if(!w.id)w.id=uid();
     if(!w.room)w.room='سالن';
