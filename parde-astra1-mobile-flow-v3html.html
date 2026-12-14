@@ -828,7 +828,7 @@ function calcWindow(w){
   const autoMinimalHardware=ppOriginalAutoHardwareMinimal(d.eff);
   if(isMinimal&&!manualHardware&&!repairMode)w.hardware.hardwarePrice=autoMinimalHardware;
   const hwDefaultKey=type==='ساده'?'simpleHardware':type==='پلیسه'?'pleatHardware':type==='پانچ'?'punchHardware':null;
-  const hw=type==='خاص'?0:(manualHardware?num(w.hardware.hardwarePrice):(repairMode?num(w.repair&&w.repair.hardware)||defaultPrice('repairHardware'):(isMinimal?autoMinimalHardware:(hwDefaultKey?defaultPrice(hwDefaultKey):num(w.hardware.hardwarePrice)))));
+  const hw=type==='خاص'?0:(repairMode?num(w.repair&&w.repair.hardware)||defaultPrice('repairHardware'):(manualHardware?num(w.hardware.hardwarePrice):(isMinimal?autoMinimalHardware:(hwDefaultKey?defaultPrice(hwDefaultKey):num(w.hardware.hardwarePrice)))));
   const railLiningCost=isMinimal&&w.fabric.liningType?num(w.curtain.railLiningPrice):0;
   const shadeOn=isMinimal&&w.curtain.decorMode==='classic'&&!!w.curtain.shadeOn;
   const shadeCost=shadeOn?num(w.curtain.shadeMeters)*num(w.curtain.shadePrice):0;
