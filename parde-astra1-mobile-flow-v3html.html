@@ -806,7 +806,7 @@ function calcWindow(w){
   const autoDecMeters=decEnabled&&w.curtain.decorMode==='classic'&&(w.curtain.decorBolt||'150')==='150'?(d.h+60)/100:num(w.curtain.decorMetersPerPanel);
   const decTotal=decCount*autoDecMeters;
   const torNet=decEnabled&&w.curtain.decorMode==='straight'?Math.max(baseQty-decTotal,0):baseQty;
-  const fabricMeters=isMinimal?torNet:baseQty;
+  const fabricMeters=type==='خاص'?0:(isMinimal?torNet:baseQty);
   const fabricUnit=num(w.fabric.price)||(type==='زبرا'?defaultPrice('zebraPrice'):type==='کرکره'?defaultPrice('blindPrice'):0);
   const fabricCost=(type==='خاص'?num(w.curtain.customTotal):fabricMeters*fabricUnit);
   const zebraLiningCost=type==='زبرا'&&w.curtain.zebraLiningOn?d.area*(num(w.curtain.zebraLiningPrice)||defaultPrice('zebraLining')):0;
