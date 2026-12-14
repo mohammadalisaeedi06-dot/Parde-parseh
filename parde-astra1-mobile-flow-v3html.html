@@ -1307,6 +1307,26 @@ function renderDefaultPrices(){const values=defaultPriceValues();all('[data-defa
 function saveDefaultPriceDraft(){const values=defaultPriceValues();all('[data-default-key]').forEach(el=>{values[el.dataset.defaultKey]=num(el.value);});saveJSON(LS_DEFAULT_PRICES,values);renderTotals();}
 function saveDefaultPrices(){saveDefaultPriceDraft();renderDefaultPrices();renderChooseTotals();renderTotals();toast('قیمت‌های پیش‌فرض ذخیره شد');}
 function resetDefaultPrices(){if(!confirm('قیمت‌های پیش‌فرض به مقادیر اولیه Original برگردند؟'))return;saveJSON(LS_DEFAULT_PRICES,ORIGINAL_DEFAULT_PRICES);renderDefaultPrices();renderChooseTotals();renderTotals();toast('مقادیر اولیه بازگردانی شد');}
+function openCRM(){if($('crmSearch'))$('crmSearch').value='';renderCRM();openSheet('crmSheet');}
+function renderCRM(){
+  const q=String($('crmSearch')&&$('crmSearch').value||'').trim().toLowerCase(),list=readJSON('crm_customers',[]);
+  const filtered=list.filter(c=>[c.name,c.phone,c.address].join(' ').toLowerCase().includes(q));
+  $('crmCount').textContent='مشتری ثبت‌شده: '+list.length;
+  $('crmList').innerHTML=filtered.length?filtered.map(c=>{const idx=list.indexOf(c);return '<div class="order-card"><div class="order-card-top"><div><b>'+escapeHTML(c.name||'بدون نام')+'</b><small>'+escapeHTML(c.phone||'بدون تلفن')+'</small><small>'+escapeHTML(c.address||'')+'</small><small>آخرین سفارش: '+escapeHTML(c.lastOrder||'—')+'</small></div></div><div class="order-actions"><button class="btn btn-soft btn-small" onclick="useCRMCustomer('+idx+')">ثبت در سفارش جاری</button></div></div>';}).join(''):'<div class="review-item">مشتری‌ای پیدا نشد.</div>';
+}
+function useCRMCustomer(index){
+  const c=readJSON('crm_customers',[])[index];if(!c)return;
+  draft.customer.name=c.name||'';draft.customer.phones=[c.phone||''];draft.customer.address=c.address||'';
+  fillAll();persist();closeSheet('crmSheet');goStep('customer');toast('اطلاعات مشتری وارد شد');
+}
+function upsertCustomerCRM(order){
+  const c=order.customer||{},phone=(c.phones||[]).find(x=>String(x||'').trim())||'';
+  if(!String(c.name||'').trim()&&!phone)return;
+  const list=readJSON('crm_customers',[]),idx=list.findIndex(x=>phone&&x.phone===phone);
+  if(idx>=0){const item=list[idx];item.name=c.name||item.name;item.address=c.address||item.address;item.lastOrder=c.orderDate||todayFa();if(item.lastOrderId!==order.id){item.orderCount=(Number(item.orderCount)||0)+1;item.lastOrderId=order.id;}}
+  else list.unshift({name:c.name||'',phone:phone,address:c.address||'',lastOrder:c.orderDate||todayFa(),lastOrderId:order.id,orderCount:1});
+  saveJSON('crm_customers',list);
+}
 function openStats(){renderStats();openSheet('statsSheet');}
 function renderStats(){
   const orders=readJSON(LS_ORDERS,[]),now=new Date(),month=now.getFullYear()+'-'+(now.getMonth()+1);
@@ -1593,6 +1613,7 @@ function saveOrder(){
   const totals=orderTotals();const copy=JSON.parse(JSON.stringify(draft));copy.totals=totals;copy.windows.forEach(calcWindow);copy.components=buildOrderComponents(copy);
   if(editing>=0) orders[editing]=copy; else orders.unshift(copy);
   saveJSON(LS_ORDERS,orders);
+  upsertCustomerCRM(copy);
   toast('سفارش ذخیره شد · کد '+draft.id);
 }
 function newOrder(){
