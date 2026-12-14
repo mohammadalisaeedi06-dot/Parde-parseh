@@ -432,6 +432,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
           </div>
         </div>
 
+        <div class="card"><div class="card-head"><div><h2>عکس‌های پرونده پنجره</h2><p>عکس اندازه‌گیری، پارچه و ادوات را برای همین پنجره نگه دار.</p></div></div><div class="form-grid"><div class="field full"><label>عکس اندازه‌گیری</label><input type="file" accept="image/*" multiple onchange="handleWindowPhotos(event,'measure')"><div class="product-bank-list" id="photoMeasureList"></div></div><div class="field full"><label>عکس پارچه و مدل</label><input type="file" accept="image/*" multiple onchange="handleWindowPhotos(event,'fabric')"><div class="product-bank-list" id="photoFabricList"></div></div><div class="field full"><label>عکس ریل و ادوات</label><input type="file" accept="image/*" multiple onchange="handleWindowPhotos(event,'hardware')"><div class="product-bank-list" id="photoHardwareList"></div></div></div><small class="hint">تصاویر در مرورگر فشرده و روی همین دستگاه ذخیره می‌شوند؛ حجم و تعداد را محدود نگه دار و مرتب پشتیبان بگیر.</small></div>
         <div class="card">
           <div class="card-head">
             <div><h2>خلاصه اندازه‌گیری</h2><p id="heightHint">هنوز اندازه کافی وارد نشده است.</p></div>
@@ -751,7 +752,7 @@ function qrInto(el,text,size){
 
 /* ---------- MODELS (no default numbers) ---------- */
 function defaultWindow(i){
-  return {id:uid(),room:'سالن',title:'سالن '+i,mode:'new',repair:{sew:'',rip:'',steam:'',hardware:''},fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
+  return {id:uid(),room:'سالن',title:'سالن '+i,mode:'new',repair:{sew:'',rip:'',steam:'',hardware:''},photos:{measure:[],fabric:[],hardware:[]},fit:'',run:'',wall:'',hr:'',hm:'',hl:'',notes:'',mount:'دیوار',
     fabric:{code:'',name:'',price:'',liningType:'',liningPrice:'',liningName:''},
     curtain:{type:'مینیمال',chin:'',sewPrice:'',decorMode:'',decorPrice:'',decorQty:'',decChinCount:5,decorMetersPerPanel:'',decorBolt:'150',decorPanelPrice:'',decorName:'',decorCode:'',decorNotes:'',decorRailType:'',decorRailPrice:'',railLiningPrice:'',shadeOn:false,shadeMeters:'',shadePrice:'',shadeType:'',shadeCode:'',yaraghOn:false,yaraghType:'',yaraghCode:'',yaraghPrice:'',holderOn:false,holderType:'',holderCode:'',holderQty:'',holderPrice:'',customTotal:'',customNote:'',zebraLiningOn:false,zebraLiningPrice:'',zebraDualMechanism:false,notes:''},
     hardware:{railType:'',railPrice:'',extraRailOn:false,hardwarePrice:'',hardwarePriceManual:false,clipCount:'',clipCountManual:false,railPiece:'یک‌تکه',notes:''},
@@ -957,6 +958,7 @@ function fillWindow(){
   $('wHr').value=w.hr||'';$('wHm').value=w.hm||'';$('wHl').value=w.hl||'';$('wNotes').value=w.notes||'';
   if(!w.repair)w.repair={sew:'',rip:'',steam:'',hardware:''};
   $('repairSewPrice').value=w.repair.sew?fmt(w.repair.sew):'';$('repairRipPrice').value=w.repair.rip?fmt(w.repair.rip):'';$('repairSteamPrice').value=w.repair.steam?fmt(w.repair.steam):'';$('repairHardwarePrice').value=w.repair.hardware?fmt(w.repair.hardware):'';$('repairPricingCard').style.display=w.mode==='repair'?'block':'none';
+  if(!w.photos)w.photos={measure:[],fabric:[],hardware:[]};renderWindowPhotos();
   $('fCode').value=w.fabric.code||'';$('fName').value=w.fabric.name||'';$('fPrice').value=w.fabric.price?fmt(w.fabric.price):'';renderProductPreview();
   $('liningType').value=w.fabric.liningType||'';$('liningPrice').value=w.fabric.liningPrice?fmt(w.fabric.liningPrice):'';$('liningName').value=w.fabric.liningName||'';
   $('curtainType').value=w.curtain.type||'مینیمال';$('chin').value=w.curtain.chin||'';$('sewPrice').value=w.curtain.sewPrice?fmt(w.curtain.sewPrice):'';
@@ -1100,6 +1102,42 @@ function updateHardware(manualPriceEdit=false,manualClipEdit=false){
 function updateFinance(){draft.finance.discount=num($('discount').value);draft.finance.deposit=num($('deposit').value);persist()}
 
 /* ---------- RENDER ---------- */
+function renderWindowPhotos(){
+  const w=activeWin();if(!w.photos)w.photos={measure:[],fabric:[],hardware:[]};
+  [['measure','photoMeasureList'],['fabric','photoFabricList'],['hardware','photoHardwareList']].forEach(([key,id])=>{
+    const box=$(id);if(!box)return;const photos=Array.isArray(w.photos[key])?w.photos[key]:[];
+    box.innerHTML=photos.map((src,i)=>'<div class="product-bank-item"><img src="'+src+'" alt="عکس پرونده" style="width:76px;height:76px;object-fit:cover;border-radius:8px"><span>تصویر '+(i+1)+'</span><button class="btn btn-danger btn-small" onclick="removeWindowPhoto(&quot;'+key+'&quot;,'+i+')">حذف</button></div>').join('')||'<small class="hint">هنوز عکسی ثبت نشده است.</small>';
+  });
+}
+function handleWindowPhotos(event,category){
+  const files=Array.from(event.target.files||[]);event.target.value='';
+  const w=activeWin();if(!w.photos)w.photos={measure:[],fabric:[],hardware:[]};
+  const current=w.photos[category]||[],room=Math.max(0,3-current.length);
+  if(!room){toast('برای هر بخش حداکثر ۳ عکس نگه می‌داریم');return;}
+  const selected=files.slice(0,room);let done=0;
+  selected.forEach(file=>{
+    if(!file.type.startsWith('image/')){done++;return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const scale=Math.min(1,900/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        try{w.photos[category].push(canvas.toDataURL('image/jpeg',0.58));}catch(e){toast('ذخیره عکس ممکن نشد');}
+        done++;if(done===selected.length){renderWindowPhotos();persist();}
+      };
+      img.onerror=()=>{done++;if(done===selected.length){renderWindowPhotos();persist();}};
+      img.src=String(reader.result||'');
+    };
+    reader.onerror=()=>{done++;if(done===selected.length){renderWindowPhotos();persist();}};
+    reader.readAsDataURL(file);
+  });
+}
+function removeWindowPhoto(category,index){
+  const w=activeWin();if(!w.photos||!Array.isArray(w.photos[category]))return;
+  w.photos[category].splice(index,1);renderWindowPhotos();persist();
+}
 function renderMeasurement(){
   const d=calcDims(activeWin());
   $('sWidth').textContent=d.eff?d.eff.toFixed(0):'۰';
