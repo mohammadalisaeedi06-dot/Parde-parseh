@@ -1115,7 +1115,7 @@ function renderWindowPhotos(){
 function handleWindowPhotos(event,category){
   const files=Array.from(event.target.files||[]);event.target.value='';
   const w=activeWin();if(!w.photos)w.photos={measure:[],fabric:[],hardware:[]};
-  const current=w.photos[category]||[],room=Math.max(0,3-current.length);
+  const current=w.photos[category]||[],room=Math.max(0,2-current.length);
   if(!room){toast('برای هر بخش حداکثر ۳ عکس نگه می‌داریم');return;}
   const selected=files.slice(0,room);let done=0;
   selected.forEach(file=>{
@@ -1124,10 +1124,10 @@ function handleWindowPhotos(event,category){
     reader.onload=()=>{
       const img=new Image();
       img.onload=()=>{
-        const scale=Math.min(1,900/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+        const scale=Math.min(1,800/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
         canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-        try{w.photos[category].push(canvas.toDataURL('image/jpeg',0.58));}catch(e){toast('ذخیره عکس ممکن نشد');}
+        try{w.photos[category].push(canvas.toDataURL('image/jpeg',0.5));}catch(e){toast('ذخیره عکس ممکن نشد');}
         done++;if(done===selected.length){renderWindowPhotos();persist();}
       };
       img.onerror=()=>{done++;if(done===selected.length){renderWindowPhotos();persist();}};
@@ -1683,7 +1683,7 @@ function outputText(type,o){
   }
   if(type==='workshop'){
     L.push('شماره خیاط: '+(o.customer.tailorPhone||'—'));
-    o.windows.forEach((w,i)=>{const t=w.totals||{};L.push(`${i+1}) ${w.title||'پنجره'} — ${w.room||'—'} — ${w.curtain.type}`);L.push(`پارچه: ${w.fabric.name||'—'} | کد: ${w.fabric.code||'—'} | متراژ: ${(t.fabricMeters||0).toFixed(2)}`);L.push(`دوخت/تعمیرات: ${fmt(t.sewCost)} | دکوری: ${w.curtain.decorMode||'ندارد'} | توضیح: ${w.curtain.notes||'—'}`);if(w.curtain.decorMode)L.push(`دکوری: ${w.curtain.decorName||'—'} | کد: ${w.curtain.decorCode||'—'} | متراژ: ${(t.decorMeters||0).toFixed(2)} | مصرف هر پنل: ${w.curtain.decorMetersPerPanel||'—'} | توضیح: ${w.curtain.decorNotes||'—'}`);if(t.originalClipCount)L.push('تعداد گیره: '+t.originalClipCount+' — '+(t.originalClipDescription||''));if(t.repairSewCost||t.repairRipCost||t.repairSteamCost)L.push(`تعمیرات تفکیکی — دوخت: ${fmt(t.repairSewCost)} | شکافت: ${fmt(t.repairRipCost)} | بخار: ${fmt(t.repairSteamCost)}`);});
+    o.windows.forEach((w,i)=>{const t=w.totals||{};L.push(`${i+1}) ${w.title||'پنجره'} — ${w.room||'—'} — ${w.curtain.type}`);L.push(`پارچه: ${w.fabric.name||'—'} | کد: ${w.fabric.code||'—'} | متراژ: ${(t.fabricMeters||0).toFixed(2)}`);L.push(`دوخت/تعمیرات: ${fmt(t.sewCost)} | دکوری: ${w.curtain.decorMode||'ندارد'} | توضیح: ${w.curtain.notes||'—'}`);if(w.photos)L.push('عکس‌های پرونده — اندازه‌گیری: '+(w.photos.measure||[]).length+' | پارچه: '+(w.photos.fabric||[]).length+' | ادوات: '+(w.photos.hardware||[]).length);if(w.curtain.decorMode)L.push(`دکوری: ${w.curtain.decorName||'—'} | کد: ${w.curtain.decorCode||'—'} | متراژ: ${(t.decorMeters||0).toFixed(2)} | مصرف هر پنل: ${w.curtain.decorMetersPerPanel||'—'} | توضیح: ${w.curtain.decorNotes||'—'}`);if(t.originalClipCount)L.push('تعداد گیره: '+t.originalClipCount+' — '+(t.originalClipDescription||''));if(t.repairSewCost||t.repairRipCost||t.repairSteamCost)L.push(`تعمیرات تفکیکی — دوخت: ${fmt(t.repairSewCost)} | شکافت: ${fmt(t.repairRipCost)} | بخار: ${fmt(t.repairSteamCost)}`);});
   }
   if(type==='install'){
     L.push('شماره نصاب: '+(o.customer.installerPhone||'—'));
