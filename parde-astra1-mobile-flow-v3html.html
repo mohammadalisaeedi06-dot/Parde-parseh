@@ -517,7 +517,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
           </div>
           <div class="card amount-card">
             <div class="card-head"><div><h2>جمع دوخت و دکوری</h2></div></div>
-            <div class="mini-row"><span>دوخت و نوار / تعمیرات</span><b class="money" id="sewCost">۰</b></div><div class="hint" id="repairCostBreakdown" style="display:none"></div>
+            <div class="mini-row"><span>دوخت و نوار / تعمیرات</span><b class="money" id="sewCost">۰</b></div><div class="hint" id="repairCostBreakdown" style="display:none"></div><div class="hint" id="modelExtraBreakdown" style="display:none"></div>
             <div class="mini-row"><span>دکوری</span><b class="money" id="decorCost">۰</b></div>
           </div>
         </div>
@@ -793,45 +793,55 @@ function ppOriginalComputeClipCount(effWidthCm,railPiece,decEnabled,decCount,dec
  const torPerPiece=ppOriginalRoundEven(torRemaining/2),total=torPerPiece*2+decClipsTotal;return {total,desc:`جمعاً ${total} گیره — ${decDesc}، ۲×${torPerPiece} گیره تور (دو‌تکه)`};
 }
 function calcWindow(w){
-  const d=calcDims(w);
-  const railM=d.eff/100;
-  const type=w.curtain.type;
-  const isArea=type==='زبرا'||type==='کرکره';
-  const chin=num(w.curtain.chin);
-  const baseQty=isArea?d.area:railM*(chin||0);
-  const fabricCost=baseQty*num(w.fabric.price);
+  const d=calcDims(w),railM=d.eff/100,type=w.curtain.type;
+  const isArea=type==='زبرا'||type==='کرکره',isMinimal=type==='مینیمال',repairMode=w.mode==='repair';
+  const chin=num(w.curtain.chin)||(isMinimal?3:0);
+  const baseQty=isArea?d.area:railM*chin;
+  const decEnabled=isMinimal&&!!w.curtain.decorMode;
+  const decCount=decEnabled?num(w.curtain.decorQty):0;
+  const autoDecMeters=decEnabled&&w.curtain.decorMode==='classic'&&(w.curtain.decorBolt||'150')==='150'?(d.h+60)/100:num(w.curtain.decorMetersPerPanel);
+  const decTotal=decCount*autoDecMeters;
+  const torNet=decEnabled&&w.curtain.decorMode==='straight'?Math.max(baseQty-decTotal,0):baseQty;
+  const fabricMeters=isMinimal?torNet:baseQty;
+  const fabricCost=(type==='خاص'?num(w.curtain.customTotal):fabricMeters*num(w.fabric.price));
   const liningDefault=w.fabric.liningType==='blackout'?defaultPrice('blackoutPrice'):defaultPrice('liningPrice');
   const liningCost=w.fabric.liningType?(railM+.2)*(num(w.fabric.liningPrice)||liningDefault):0;
-  const sewDefaultKey=type==='ساده'?'simpleBand':type==='پلیسه'?'pleatBand':type==='پانچ'?'punchBand':type==='مینیمال'?'minimalBand':null;
+  const sewDefaultKey=type==='ساده'?'simpleBand':type==='پلیسه'?'pleatBand':type==='پانچ'?'punchBand':isMinimal?'minimalBand':null;
   const sewUnit=num(w.curtain.sewPrice)||(sewDefaultKey?defaultPrice(sewDefaultKey):0);
-  const repairMode=w.mode==='repair';
   const repairSewCost=repairMode&&!isArea?baseQty*(num(w.repair&&w.repair.sew)||defaultPrice('repairSew')):0;
   const repairRipCost=repairMode&&!isArea?baseQty*(num(w.repair&&w.repair.rip)||defaultPrice('repairRip')):0;
   const repairSteamCost=repairMode&&!isArea?d.area*(num(w.repair&&w.repair.steam)||defaultPrice('repairSteam')):0;
   const sewCost=isArea?0:(repairMode?repairSewCost+repairRipCost+repairSteamCost:baseQty*sewUnit);
-  const decorCost=w.curtain.decorMode?(num(w.curtain.decorPrice)*Math.max(num(w.curtain.decorQty),0)):0;
-  const railDefaultKey=type==='ساده'?'simpleRail':type==='پلیسه'?'pleatRail':type==='پانچ'?'punchRail':(['زبرا','کرکره','خاص'].includes(type)?'extraRail':null);
-  const bankRail=type==='مینیمال'?priceBankRecords().find(p=>p.cat==='ریل'&&(p.name===w.hardware.railType||p.code===w.hardware.railType)):null;
-  const railUnit=num(w.hardware.railPrice)||(type==='مینیمال'?num(bankRail&&bankRail.price):(railDefaultKey?defaultPrice(railDefaultKey):0));
+  const decorCost=isMinimal?(decEnabled?(num(w.curtain.decorPanelPrice)?num(w.curtain.decorPanelPrice)*decCount:decTotal*num(w.curtain.decorPrice)):0):(w.curtain.decorMode?num(w.curtain.decorPrice)*Math.max(num(w.curtain.decorQty),0):0);
+  const railDefaultKey=type==='ساده'?'simpleRail':type==='پلیسه'?'pleatRail':type==='پانچ'?'punchRail':(isArea||type==='خاص'?'extraRail':null);
+  const bankRail=isMinimal?priceBankRecords().find(p=>p.cat==='ریل'&&(p.name===w.hardware.railType||p.code===w.hardware.railType)):null;
+  const railUnit=num(w.hardware.railPrice)||(isMinimal?num(bankRail&&bankRail.price):(railDefaultKey?defaultPrice(railDefaultKey):0));
   const railCost=railM*railUnit;
   const manualHardware=!!w.hardware.hardwarePriceManual;
-  if(type==='مینیمال'&&!manualHardware&&!repairMode){w.hardware.hardwarePrice=ppOriginalAutoHardwareMinimal(d.eff);}
+  const autoMinimalHardware=ppOriginalAutoHardwareMinimal(d.eff);
+  if(isMinimal&&!manualHardware&&!repairMode)w.hardware.hardwarePrice=autoMinimalHardware;
   const hwDefaultKey=type==='ساده'?'simpleHardware':type==='پلیسه'?'pleatHardware':type==='پانچ'?'punchHardware':null;
-  const hw=num(w.hardware.hardwarePrice)||(manualHardware?0:(repairMode?num(w.repair&&w.repair.hardware)||defaultPrice('repairHardware'):(hwDefaultKey?defaultPrice(hwDefaultKey):0)));
-  // Original V1 automatic clip count; preserve a manually entered count.
+  const hw=manualHardware?num(w.hardware.hardwarePrice):(repairMode?num(w.repair&&w.repair.hardware)||defaultPrice('repairHardware'):(isMinimal?autoMinimalHardware:(hwDefaultKey?defaultPrice(hwDefaultKey):num(w.hardware.hardwarePrice))));
+  const railLiningCost=isMinimal&&w.fabric.liningType?num(w.curtain.railLiningPrice):0;
+  const shadeOn=isMinimal&&w.curtain.decorMode==='classic'&&!!w.curtain.shadeOn;
+  const shadeCost=shadeOn?num(w.curtain.shadeMeters)*num(w.curtain.shadePrice):0;
+  const yaraghOn=isMinimal&&(w.curtain.decorMode==='classic'||w.curtain.decorMode==='double')&&!!w.curtain.yaraghOn;
+  const yaraghCost=yaraghOn?num(w.curtain.yaraghPrice):0;
+  const holderOn=isMinimal&&(w.curtain.decorMode==='classic'||w.curtain.decorMode==='double')&&!!w.curtain.holderOn;
+  const holderCost=holderOn?num(w.curtain.holderPrice)*num(w.curtain.holderQty):0;
+  const decRailOn=isMinimal&&decEnabled&&(w.curtain.decorMode==='classic'||w.curtain.decorMode==='double');
+  const decRailCost=decRailOn?num(w.curtain.decorRailPrice):0;
   let originalClip=null;
-  if(type==='مینیمال'){
+  if(isMinimal){
     const manualClip=String(w.hardware.clipCount??'').trim();
-    const decorPanels=num(w.curtain.decorQty);
-    originalClip=ppOriginalComputeClipCount(d.eff,w.hardware.railPiece||'یک‌تکه',
-      w.curtain.decorMode==='straight'&&decorPanels>0,decorPanels,Math.max(1,num(w.curtain.decChinCount)||5));
+    originalClip=ppOriginalComputeClipCount(d.eff,w.hardware.railPiece||'یک‌تکه',decEnabled&&w.curtain.decorMode==='straight',decCount,Math.max(1,num(w.curtain.decChinCount)||5));
     if(!manualClip)w.hardware.clipCount=String(originalClip.total);
   }
-  const total=fabricCost+liningCost+sewCost+decorCost+railCost+hw;
-  w.totals={fabricMeters:baseQty,fabricCost,liningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,hardwareCost:hw,
-    originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',total};
+  const total=fabricCost+liningCost+sewCost+decorCost+railCost+railLiningCost+shadeCost+yaraghCost+holderCost+hw+decRailCost;
+  w.totals={fabricMeters,fabricCost,liningCost,sewCost,repairSewCost,repairRipCost,repairSteamCost,decorCost,railCost,railLiningCost,shadeCost,yaraghCost,holderCost,decRailCost,hardwareCost:hw,originalClipCount:originalClip?originalClip.total:null,originalClipDescription:originalClip?originalClip.desc:'',decorMeters:decTotal,torMeters:torNet,total};
   return w.totals;
 }
+
 function orderTotals(){
   draft.windows.forEach(calcWindow);
   const subtotal=draft.windows.reduce((s,w)=>s+num(w.totals.total),0);
@@ -1095,6 +1105,8 @@ function renderChooseTotals(){
   $('fabricMeters').textContent=t.fabricMeters?t.fabricMeters.toFixed(2):'۰';
   $('fabricCost').textContent=fmt(t.fabricCost);$('liningCost').textContent=fmt(t.liningCost);
   $('sewCost').textContent=fmt(t.sewCost);$('decorCost').textContent=fmt(t.decorCost);
+  const extraRows=[];if(t.railLiningCost)extraRows.push('ریل آستری '+fmt(t.railLiningCost));if(t.shadeCost)extraRows.push('سایه '+fmt(t.shadeCost));if(t.yaraghCost)extraRows.push('یراق '+fmt(t.yaraghCost));if(t.holderCost)extraRows.push('هولدر '+fmt(t.holderCost));if(t.decRailCost)extraRows.push('ریل دکوری '+fmt(t.decRailCost));if(t.originalClipCount)extraRows.push('گیره مینیمال '+t.originalClipCount+' عدد');
+  const extraBox=$('modelExtraBreakdown');if(extraBox){extraBox.style.display=extraRows.length?'block':'none';extraBox.textContent=extraRows.join(' · ');}
   const repairBox=$('repairCostBreakdown');if(repairBox){const rw=activeWin(),isArea=rw.curtain.type==='زبرا'||rw.curtain.type==='کرکره';repairBox.style.display=rw.mode==='repair'&&!isArea?'block':'none';if(rw.mode==='repair'&&!isArea)repairBox.textContent='دوخت: '+fmt(t.repairSewCost||0)+' · شکافت: '+fmt(t.repairRipCost||0)+' · بخار: '+fmt(t.repairSteamCost||0);}
   $('railCost').textContent=fmt(t.railCost);$('hardwareCost').textContent=fmt(t.hardwareCost);
   const hwInput=$('hardwarePrice');if(hwInput&&document.activeElement!==hwInput&&!activeWin().hardware.hardwarePriceManual)hwInput.value=t.hardwareCost?fmt(t.hardwareCost):'';
@@ -1760,7 +1772,7 @@ function windowChoiceMissingList(w){
   const isArea=w.curtain.type==='زبرا'||w.curtain.type==='کرکره';
   if(!num(w.fabric.price))missing.push('قیمت پارچه '+label);
   if(!isArea){
-    if(!num(w.curtain.chin))missing.push('ضریب چین '+label);
+    if(!num(w.curtain.chin)&&w.curtain.type!=='مینیمال')missing.push('ضریب چین '+label);
     const sewKey=w.curtain.type==='ساده'?'simpleBand':w.curtain.type==='پلیسه'?'pleatBand':w.curtain.type==='پانچ'?'punchBand':w.curtain.type==='مینیمال'?'minimalBand':null;
     if(w.mode==='repair'){
       const repair=w.repair||{};
@@ -1771,7 +1783,7 @@ function windowChoiceMissingList(w){
   }
   if(w.fabric.liningType&&!num(w.fabric.liningPrice)&&!(w.fabric.liningType==='blackout'?defaultPrice('blackoutPrice'):defaultPrice('liningPrice')))missing.push('قیمت آستری '+label);
   if(w.curtain.decorMode){
-    if(!num(w.curtain.decorPrice))missing.push('قیمت دکوری '+label);
+    if(!num(w.curtain.decorPrice)&&!num(w.curtain.decorPanelPrice))missing.push('قیمت دکوری '+label);
     if(!num(w.curtain.decorQty))missing.push('تعداد پنل دکوری '+label);
   }
   const railKey=w.curtain.type==='ساده'?'simpleRail':w.curtain.type==='پلیسه'?'pleatRail':w.curtain.type==='پانچ'?'punchRail':(['زبرا','کرکره','خاص'].includes(w.curtain.type)?'extraRail':null);
