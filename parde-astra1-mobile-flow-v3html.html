@@ -647,7 +647,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 <details><summary>تعمیرات تفکیکی</summary><div class="form-grid"><div class="field"><label>دوخت جدا (متری)</label><input data-default-key="repairSew" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>شکافت (متری)</label><input data-default-key="repairRip" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>بخار (مترمربع)</label><input data-default-key="repairSteam" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div><div class="field"><label>گیره، هوکس و ادوات</label><input data-default-key="repairHardware" inputmode="numeric" oninput="moneyInput(this);saveDefaultPriceDraft()"></div></div></details></div><div class="sheet-foot"><button class="btn btn-white" onclick="resetDefaultPrices()">بازگشت به مقادیر Original</button><button class="btn btn-primary" onclick="saveDefaultPrices()">ذخیره تنظیمات</button></div></div></div>
 <div class="sheet-backdrop" id="crmSheet"><div class="sheet"><div class="sheet-head"><h3>دفتر مشتریان</h3><button class="btn btn-soft btn-small" onclick="closeSheet(&quot;crmSheet&quot;)">بستن</button></div><div class="sheet-body"><input id="crmSearch" placeholder="جست‌وجوی نام، تلفن یا آدرس" oninput="renderCRM()"><div class="hint" id="crmCount"></div><div class="orders-list" id="crmList"></div></div></div></div>
 <div class="sheet-backdrop" id="statsSheet"><div class="sheet"><div class="sheet-head"><h3>آمار سفارش‌ها</h3><button class="btn btn-soft btn-small" onclick="closeSheet('statsSheet')">بستن</button></div><div class="sheet-body" id="statsBody"></div></div></div>
-<div class="sheet-backdrop" id="backupSheet"><div class="sheet"><div class="sheet-head"><h3>پشتیبان‌گیری و بازیابی</h3><button class="btn btn-soft btn-small" onclick="closeSheet('backupSheet')">بستن</button></div><div class="sheet-body"><p class="hint">فایل پشتیبان شامل سفارش‌ها، پیش‌نویس، بانک قیمت، بانک محصولات و تنظیمات این برنامه است. فایل را در جای امن نگه دار؛ اطلاعات روی همین مرورگر ذخیره می‌شوند.</p><div class="btn-row"><button class="btn btn-primary" onclick="downloadBackup()">دانلود پشتیبان کامل JSON</button><label class="btn btn-white btn-small">انتخاب فایل برای بازیابی<input id="backupRestoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackupFile(event)"></label></div><p class="hint" id="backupStatus">آخرین پشتیبان در همین دستگاه ثبت نشده است.</p></div></div></div>
+<div class="sheet-backdrop" id="backupSheet"><div class="sheet"><div class="sheet-head"><h3>پشتیبان‌گیری و بازیابی</h3><button class="btn btn-soft btn-small" onclick="closeSheet('backupSheet')">بستن</button></div><div class="sheet-body"><p class="hint">فایل پشتیبان شامل سفارش‌ها، پیش‌نویس، بانک قیمت، بانک محصولات و تنظیمات این برنامه است. فایل را در جای امن نگه دار؛ اطلاعات روی همین مرورگر ذخیره می‌شوند.</p><div class="btn-row"><button class="btn btn-primary" onclick="downloadBackup()">دانلود پشتیبان کامل JSON</button><button class="btn btn-white btn-small" onclick="importLegacyDraftNow()">تبدیل پیش‌نویس Original</button><label class="btn btn-white btn-small">انتخاب فایل برای بازیابی<input id="backupRestoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackupFile(event)"></label></div><p class="hint" id="backupStatus">آخرین پشتیبان در همین دستگاه ثبت نشده است.</p></div></div></div>
 <div class="sheet-backdrop" id="helpSheet"><div class="sheet"><div class="sheet-head"><h3>راهنمای سریع Astra</h3><button class="btn btn-soft btn-small" onclick="closeSheet('helpSheet')">بستن</button></div><div class="sheet-body"><div class="review-item"><b>۱. ثبت مشتری</b><p>نام، تلفن، آدرس و نحوه آشنایی را وارد کن. فیلدهای ضروری با رنگ قرمز مشخص می‌شوند و پس از تکمیل سبز می‌شوند.</p></div><div class="review-item"><b>۲. اندازه‌گیری</b><p>فضا و پنجره‌ها را تعریف کن. عرض اجرا مبنای محاسبه است؛ ارتفاع از اندازه‌های ثبت‌شده محاسبه می‌شود.</p></div><div class="review-item"><b>۳. انتخاب و قیمت‌گذاری</b><p>پارچه را از بانک محصولات یا آرشیو قیمت انتخاب کن. قیمت‌های دستی هر سفارش بر قیمت پیش‌فرض اولویت دارند. تنظیمات قیمت پیش‌فرض از دکمه «قیمت‌ها» قابل ویرایش است.</p></div><div class="review-item"><b>۴. تأیید و ذخیره</b><p>پیش از ذخیره، موارد ناقص بررسی می‌شوند. سفارش‌ها در آرشیو قابل بازکردن، ویرایش، حذف و مشاهده QR هستند.</p></div><div class="review-item"><b>بانک و بارکد</b><p>کد محصول را وارد یا اسکن کن. اسکن دوربین به مرورگر سازگار و اتصال امن HTTPS یا localhost نیاز دارد. چاپ بارکد به چاپگر و تنظیمات چاپ دستگاه وابسته است.</p></div><div class="review-item"><b>ذخیره‌سازی</b><p>داده‌ها فعلاً در حافظه مرورگر همین دستگاه هستند و بین گوشی و کامپیوتر همگام نمی‌شوند. مرتب فایل پشتیبان JSON بگیر.</p></div></div></div></div>
 <div class="sheet-backdrop" id="ordersSheet">
   <div class="sheet">
@@ -1759,7 +1759,7 @@ function outputPhoneForType(){
 }
 function sendOutputWhatsApp(){
   const phone=normalDigits(String(outputPhoneForType()||'')).replace(/[^0-9]/g,'');
-  const normalized=phone?(phone.startsWith('0')?'98'+phone.slice(1):phone):'';
+  const normalized=phone?(phone.startsWith('00')?phone.slice(2):phone.startsWith('0')?'98'+phone.slice(1):phone.startsWith('98')?phone:'98'+phone):'';
   if((currentOutputType==='install'||currentOutputType==='workshop')&&!normalized){toast('شماره نصاب یا خیاط را در مشخصات مشتری ثبت کن');return;}
   const url='https://wa.me/'+(normalized||'')+'?text='+encodeURIComponent($('outputText').value);
   window.open(url,'_blank','noopener');
@@ -2106,7 +2106,7 @@ function migrateLegacyOrders(){
     if(known.has(key))return;
     try{
       const old=JSON.parse(localStorage.getItem(key)||'null');if(!old||typeof old!=='object')return;
-      const state=old.state||{},top=state.top||{},phone=old.phone||top['c-phone']||'',amount=Number(old.grandTotal)||0;
+      const state=old.state||{},top=state.top||{},phone=old.phone||top['c-phone']||'',amount=num(old.grandTotal);
       orders.push({id:key,legacy:true,legacyId:key,orderId:old.orderId||state.orderId||key,
         customer:{name:old.name||top['c-name']||'',phones:[phone],address:old.address||top['c-address']||'',source:top['c-source']||'',priority:top['c-priority']||'normal',orderDate:old.jo||state.jo||'',deliverDate:old.jd||state.jd||'',status:top['c-status']||'quoted',note:top['c-note']||'',installerPhone:top['c-installer-phone']||'',tailorPhone:top['c-tailor-phone']||'',install:state.install!==false,installFeeMode:'percent',installFee:state.install!==false},
         install:{ladder:!!state.ladder,transportUsual:!!state.transportUsual,transportAgreed:!!state.transportAgreed,transportPrice:num(top['c-transport-agreed-price']),installHardware:num(top['c-install-hw'])},
@@ -2122,6 +2122,13 @@ function migrateLegacyOrders(){
 function legacyOutputText(order,type){
   const outputs=order.legacyOutputs||{};
   return outputs[type]||({invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]?order[{invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]]:'')||'خروجی ذخیره‌شده برای این سفارش قدیمی موجود نیست.';
+}
+function importLegacyDraftNow(){
+  if(!localStorage.getItem('draft_current')){toast('پیش‌نویس Original در این مرورگر پیدا نشد');return;}
+  if(!confirm('پیش‌نویس فعلی Astra با پیش‌نویس Original جایگزین شود؟ سفارش‌های آرشیو شده حفظ می‌شوند.'))return;
+  localStorage.removeItem(LS_DRAFT);
+  if(migrateLegacyDraft()){fillAll();persist();closeSheet('backupSheet');goStep('customer');toast('پیش‌نویس Original تبدیل شد');}
+  else toast('پیش‌نویس Original قابل تبدیل نبود');
 }
 function migrateLegacyDraft(){
   if(localStorage.getItem(LS_DRAFT))return false;
