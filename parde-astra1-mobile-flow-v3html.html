@@ -1614,14 +1614,16 @@ function outputText(type,o){
     L.push('لطفاً پیش از نصب نسبت به تسویه حساب اقدام بفرمایید.');
   }
   if(type==='workshop'){
-    o.windows.forEach((w,i)=>{L.push(`${i+1}) ${w.title||'پنجره'} — ${w.room||'—'} — ${w.curtain.type}`);L.push(`پارچه: ${w.fabric.name||'—'} | کد: ${w.fabric.code||'—'} | متراژ: ${(w.totals.fabricMeters||0).toFixed(2)}`);L.push(`دوخت: ${fmt(w.totals.sewCost)} | دکوری: ${w.curtain.decorMode||'ندارد'} | توضیح: ${w.curtain.notes||'—'}`)});
+    L.push('شماره خیاط: '+(o.customer.tailorPhone||'—'));
+    o.windows.forEach((w,i)=>{const t=w.totals||{};L.push(`${i+1}) ${w.title||'پنجره'} — ${w.room||'—'} — ${w.curtain.type}`);L.push(`پارچه: ${w.fabric.name||'—'} | کد: ${w.fabric.code||'—'} | متراژ: ${(t.fabricMeters||0).toFixed(2)}`);L.push(`دوخت/تعمیرات: ${fmt(t.sewCost)} | دکوری: ${w.curtain.decorMode||'ندارد'} | توضیح: ${w.curtain.notes||'—'}`);if(w.curtain.decorMode)L.push(`دکوری: ${w.curtain.decorName||'—'} | کد: ${w.curtain.decorCode||'—'} | متراژ: ${(t.decorMeters||0).toFixed(2)} | مصرف هر پنل: ${w.curtain.decorMetersPerPanel||'—'} | توضیح: ${w.curtain.decorNotes||'—'}`);if(t.originalClipCount)L.push('تعداد گیره: '+t.originalClipCount+' — '+(t.originalClipDescription||''));if(t.repairSewCost||t.repairRipCost||t.repairSteamCost)L.push(`تعمیرات تفکیکی — دوخت: ${fmt(t.repairSewCost)} | شکافت: ${fmt(t.repairRipCost)} | بخار: ${fmt(t.repairSteamCost)}`);});
   }
   if(type==='install'){
+    L.push('شماره نصاب: '+(o.customer.installerPhone||'—'));
     L.push('نصب دارد: '+(o.customer.install?'بله':'خیر'));
     L.push('چهارپایه: '+(o.install&&o.install.ladder?'لازم است':'لازم نیست'));
     if(o.install&&o.install.transportUsual) L.push('ایاب‌ذهاب: معمول');
     if(o.install&&o.install.transportAgreed) L.push('ایاب‌ذهاب توافقی: '+fmt(o.install.transportPrice));
-    o.windows.forEach((w,i)=>{const d=calcDims(w);L.push(`${i+1}) ${w.title||'پنجره'} | پایه: ${w.mount||'دیوار'} | عرض ${d.eff||'—'} | ریل ${w.hardware.railType||'—'} | ادوات ${fmt(w.totals.hardwareCost)}`)});
+    o.windows.forEach((w,i)=>{const d=calcDims(w),t=w.totals||{},c=w.curtain||{};L.push(`${i+1}) ${w.title||'پنجره'} | پایه: ${w.mount||'دیوار'} | عرض ${d.eff||'—'} | ریل ${w.hardware.railType||'—'} | ادوات ${fmt(t.hardwareCost)}`);if(t.originalClipCount)L.push('گیره مینیمال: '+t.originalClipCount+' — '+(t.originalClipDescription||''));if(c.decorRailType)L.push('ریل دکوری: '+c.decorRailType+' | هزینه '+fmt(t.decRailCost||0));if(c.yaraghOn)L.push('یراق: '+(c.yaraghType||'—')+' | کد '+(c.yaraghCode||'—'));if(c.holderOn)L.push('هولدر: '+(c.holderType||'—')+' | کد '+(c.holderCode||'—')+' | تعداد '+(c.holderQty||0));if(c.shadeOn)L.push('سایه: '+(c.shadeType||'—')+' | متراژ '+(c.shadeMeters||0));if(t.zebraDualMechanism)L.push('مکانیزم زبرا: دوگانه');});
   }
   if(type==='supplier'){
     o.windows.forEach((w,i)=>{
@@ -1631,17 +1633,19 @@ function outputText(type,o){
       if(w.fabric.liningType){
         L.push(`آستری: ${w.fabric.liningName||w.fabric.liningType} | مقدار ${((calcDims(w).eff/100)+.2).toFixed(2)} متر`);
       }
-      if(w.hardware.railType){
+      if(w.hardware.railType&&(!['زبرا','کرکره','خاص'].includes(w.curtain.type)||w.hardware.extraRailOn)){
         L.push(`ریل: ${w.hardware.railType} | طول ${((calcDims(w).eff||0)/100).toFixed(2)} متر`);
       }
+      if(w.curtain.decorMode)L.push(`دکوری: ${w.curtain.decorName||'—'} | کد ${w.curtain.decorCode||'—'} | ${(w.totals.decorMeters||0).toFixed(2)} متر`);
+      if(w.curtain.zebraLiningOn)L.push('آستری زبرا: '+fmt(w.totals.zebraLiningCost||0));
     });
   }
   return L.join('\n');
 }
 
-let currentOutputType='invoice';
+let currentOutputType='invoice';let currentOutputOrder=null;
 function openOutput(type){
-  currentOutputType=type;
+  currentOutputType=type;currentOutputOrder=draft;
   const title={
     invoice:'پیش‌فاکتور',
     workshop:'فرم کارگاه',
@@ -1657,6 +1661,7 @@ function openSavedOutput(id,type){
   currentOutputType=type;
   const o=readJSON(LS_ORDERS,[]).find(x=>x.id===id);
   if(!o)return;
+  currentOutputOrder=o;
   $('outputTitle').textContent={
     invoice:'پیش‌فاکتور',
     workshop:'فرم کارگاه',
@@ -1669,7 +1674,7 @@ function openSavedOutput(id,type){
 }
 
 function outputPhoneForType(){
-  const c=draft.customer||{};
+  const c=(currentOutputOrder&&currentOutputOrder.customer)||draft.customer||{};
   if(currentOutputType==='install')return c.installerPhone||'';
   if(currentOutputType==='workshop')return c.tailorPhone||'';
   return (c.phones||[])[0]||'';
@@ -1707,7 +1712,7 @@ function downloadOutputJpg(){
   let y=margin+105;wrapped.forEach(line=>{ctx.fillText(line,width-margin,y);y+=lineHeight;});
   canvas.toBlob(blob=>{
     if(!blob){toast('ساخت تصویر ممکن نشد');return;}
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Parde-Parseh-'+(draft.id||'output')+'.jpg';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Parde-Parseh-'+((currentOutputOrder&&currentOutputOrder.id)||draft.id||'output')+'.jpg';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   },'image/jpeg',0.92);
 }
 async function copyOutput(){
