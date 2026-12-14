@@ -1337,7 +1337,7 @@ function renderStats(){
   $('statsBody').innerHTML='<div class="mini-row"><span>تعداد کل سفارش‌های آرشیو</span><b>'+orders.length+'</b></div><div class="mini-row"><span>مجموع مبلغ سفارش‌های آرشیو</span><b class="money">'+fmt(allTotal)+' تومان</b></div><div class="mini-row"><span>سفارش‌های ماه جاری</span><b>'+monthCount+' · '+fmt(monthTotal)+' تومان</b></div><div class="mini-row"><span>تسویه‌شده / فعال</span><b>'+settled+' / '+active+'</b></div><p class="hint">آمار بر اساس سفارش‌های موجود در آرشیو این مرورگر است؛ این گزارش جایگزین حسابداری دریافت‌ها، چک‌ها و بدهی‌ها نیست.</p>';
 }
 function openBackup(){openSheet('backupSheet');}
-function appBackupKeys(){return [LS_DRAFT,LS_ORDERS,LS_SEQ,LS_BANK,LS_PRODUCTS,LS_PRODUCT_SEQ,LS_DEFAULT_PRICES,'crm_customers'];}
+function appBackupKeys(){const keys=[LS_DRAFT,LS_ORDERS,LS_SEQ,LS_BANK,LS_PRODUCTS,LS_PRODUCT_SEQ,LS_DEFAULT_PRICES,'crm_customers','draft_current','orderSeq'];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('order_')===0&&!keys.includes(k))keys.push(k);}return keys;}
 function downloadBackup(){
   const data={app:'Parde Parseh Astra V3',schema:1,exportedAt:new Date().toISOString(),storage:{}};
   appBackupKeys().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v;});
@@ -1351,11 +1351,16 @@ function restoreBackupFile(event){
   reader.onload=()=>{
     try{
       const data=JSON.parse(String(reader.result||''));
-      if(data.app!=='Parde Parseh Astra V3'||!data.storage||typeof data.storage!=='object')throw new Error('ساختار فایل پشتیبان معتبر نیست.');
-      if(!confirm('بازیابی اطلاعات انجام شود؟ اطلاعات فعلی این برنامه در این مرورگر با اطلاعات فایل جایگزین می‌شوند.'))return;
-      appBackupKeys().forEach(k=>localStorage.removeItem(k));
-      appBackupKeys().forEach(k=>{if(typeof data.storage[k]==='string')localStorage.setItem(k,data.storage[k]);});
-      alert('بازیابی انجام شد. برنامه برای بارگذاری اطلاعات مجدداً باز می‌شود.');location.reload();
+      if(data.app==='Parde Parseh Astra V3'&&data.storage&&typeof data.storage==='object'){
+        if(!confirm('بازیابی اطلاعات Astra انجام شود؟ داده‌های فعلی این برنامه جایگزین می‌شوند.'))return;
+        const keys=appBackupKeys();keys.forEach(k=>localStorage.removeItem(k));keys.forEach(k=>{if(typeof data.storage[k]==='string')localStorage.setItem(k,data.storage[k]);});
+      }else if(data&&typeof data==='object'&&!Array.isArray(data)){
+        const keys=Object.keys(data).filter(k=>k.indexOf('order_')===0||['pricebank','crm_customers','draft_current','orderSeq'].includes(k));
+        if(!keys.length)throw new Error('این فایل نه پشتیبان Astra است و نه پشتیبان شناخته‌شده Original.');
+        if(!confirm('پشتیبان Original شناسایی شد. سفارش‌های قدیمی، بانک قیمت و دفتر مشتریان وارد می‌شوند؛ اطلاعات فعلی Astra حفظ می‌شود. ادامه می‌دهی؟'))return;
+        keys.forEach(k=>{if(typeof data[k]==='string')localStorage.setItem(k,data[k]);else localStorage.setItem(k,JSON.stringify(data[k]));});
+      }else throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+      alert('ورود اطلاعات انجام شد. برنامه برای بارگذاری مجدد اطلاعات باز می‌شود.');location.reload();
     }catch(e){alert('بازیابی ناموفق بود: '+e.message);}
     finally{event.target.value='';}
   };
@@ -1638,11 +1643,12 @@ function openOrders(){
 }
 function loadOrder(id){
   const o=readJSON(LS_ORDERS,[]).find(x=>x.id===id);if(!o)return;
+  if(o.legacy){toast('این سفارش از Original وارد شده و فعلاً فقط برای مشاهده و خروجی قابل استفاده است.');return;}
   draft=o;if(!draft.install)draft.install={ladder:false,transportUsual:false,transportAgreed:false,transportPrice:'',installHardware:''};
   if(!draft.customer.phones)draft.customer.phones=[draft.customer.phone||''];
   saveJSON(LS_DRAFT,draft);fillAll();closeSheet('ordersSheet');goStep('customer');toast('سفارش باز شد');
 }
-function deleteOrder(id){if(!confirm('این سفارش حذف شود؟'))return;saveJSON(LS_ORDERS,readJSON(LS_ORDERS,[]).filter(o=>o.id!==id));openOrders();toast('حذف شد')}
+function deleteOrder(id){if(!confirm('این سفارش حذف شود؟'))return;const order=readJSON(LS_ORDERS,[]).find(o=>o.id===id);saveJSON(LS_ORDERS,readJSON(LS_ORDERS,[]).filter(o=>o.id!==id));if(order&&order.legacy&&order.legacyId)localStorage.removeItem(order.legacyId);openOrders();toast('حذف شد')}
 
 /* ---------- QR SHEET ---------- */
 function showQR(code){qrInto($('qrBig'),code,6);$('qrBigCode').textContent=code;const order=readJSON(LS_ORDERS,[]).find(o=>o.id===code);const comps=order?(order.components||[]):(code===draft.id?buildOrderComponents(draft):[]);const box=$('qrComponents');box.innerHTML='';if(!comps.length){box.innerHTML='<div class="review-item">برای این سفارش هنوز اجزای قابل برچسب ثبت نشده است.</div>';}else{comps.forEach(c=>{const row=document.createElement('div');row.className='product-bank-item';row.style.display='block';row.style.textAlign='center';const title=document.createElement('b');title.textContent=(c.room||'')+' · '+(c.windowTitle||'')+' · '+(c.name||c.kind);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.style.maxWidth='100%';const codeText=document.createElement('small');codeText.textContent=c.componentId+' · '+(c.status==='scanned'?'اسکن شده':'در انتظار اسکن');row.append(title,svg,codeText);box.append(row);if(typeof JsBarcode==='function'){try{JsBarcode(svg,c.componentId,{format:'CODE128',displayValue:true,height:42,fontSize:10,margin:4,width:1.4});}catch(e){codeText.textContent=c.componentId+' · بارکد قابل تولید نیست';}}});}openSheet('qrSheet')}
@@ -1730,7 +1736,7 @@ function openSavedOutput(id,type){
     install:'فرم نصب',
     supplier:'لیست تأمین'
   }[type]||'خروجی';
-  $('outputText').value=outputText(type,o);
+  $('outputText').value=o.legacy?legacyOutputText(o,type):outputText(type,o);
   closeSheet('ordersSheet');
   openSheet('outputSheet');
 }
@@ -2051,7 +2057,44 @@ function ensureDraftCode(){
 }
 
 /* ---------- INITIALISE ---------- */
+function migrateLegacySettings(){
+  if(localStorage.getItem(LS_DEFAULT_PRICES))return;
+  try{
+    const state=JSON.parse(localStorage.getItem('draft_current')||'null'),top=state&&state.top||{};
+    const map={'def-simple-band':'simpleBand','def-simple-rail':'simpleRail','def-simple-hw':'simpleHardware','def-pleat-band':'pleatBand','def-pleat-rail':'pleatRail','def-pleat-hw':'pleatHardware','def-minimal-band':'minimalBand','def-punch-band':'punchBand','def-punch-rail':'punchRail','def-punch-hw':'punchHardware','def-zebra-price':'zebraPrice','def-zebra-lining':'zebraLining','def-blind-price':'blindPrice','def-extrail-price':'extraRail','def-lining-price':'liningPrice','def-blackout-price':'blackoutPrice','def-repair-sew':'repairSew','def-repair-rip':'repairRip','def-repair-steam':'repairSteam','def-repair-hw':'repairHardware'};
+    const values=Object.assign({},ORIGINAL_DEFAULT_PRICES);
+    Object.keys(map).forEach(id=>{if(top[id]!=null&&String(top[id]).trim()!=='')values[map[id]]=num(top[id]);});
+    saveJSON(LS_DEFAULT_PRICES,values);
+  }catch(e){}
+}
+function migrateLegacyOrders(){
+  const orders=readJSON(LS_ORDERS,[]),known=new Set(orders.map(o=>o.legacyId||o.id));
+  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('order_')===0)keys.push(k);}
+  let changed=false;
+  keys.forEach(key=>{
+    if(known.has(key))return;
+    try{
+      const old=JSON.parse(localStorage.getItem(key)||'null');if(!old||typeof old!=='object')return;
+      const state=old.state||{},top=state.top||{},phone=old.phone||top['c-phone']||'',amount=Number(old.grandTotal)||0;
+      orders.push({id:key,legacy:true,legacyId:key,orderId:old.orderId||state.orderId||key,
+        customer:{name:old.name||top['c-name']||'',phones:[phone],address:old.address||top['c-address']||'',source:top['c-source']||'',priority:top['c-priority']||'normal',orderDate:old.jo||state.jo||'',deliverDate:old.jd||state.jd||'',status:top['c-status']||'quoted',note:top['c-note']||'',installerPhone:top['c-installer-phone']||'',tailorPhone:top['c-tailor-phone']||'',install:state.install!==false,installFeeMode:'percent',installFee:state.install!==false},
+        install:{ladder:!!state.ladder,transportUsual:!!state.transportUsual,transportAgreed:!!state.transportAgreed,transportPrice:num(top['c-transport-agreed-price']),installHardware:num(top['c-install-hw'])},
+        finance:{discount:num(top['c-discount']),deposit:num(top['c-deposit'])},windows:[],
+        totals:{subtotal:amount,invoice:amount,remain:amount,legacyGrandTotal:amount},components:Array.isArray(old.components)?old.components:[],
+        legacyOutputs:{invoice:old.invoiceText||'',workshop:old.cuttingText||'',install:old.installText||old.hardwareText||'',supplier:old.supplierText||''},
+        createdAt:old.savedAt||new Date().toISOString(),updatedAt:old.savedAt||new Date().toISOString()});
+      known.add(key);changed=true;
+    }catch(e){}
+  });
+  if(changed)saveJSON(LS_ORDERS,orders);
+}
+function legacyOutputText(order,type){
+  const outputs=order.legacyOutputs||{};
+  return outputs[type]||({invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]?order[{invoice:'invoiceText',workshop:'cuttingText',install:'installText',supplier:'supplierText'}[type]]:'')||'خروجی ذخیره‌شده برای این سفارش قدیمی موجود نیست.';
+}
 function init(){
+  migrateLegacySettings();
+  migrateLegacyOrders();
   repairDuplicateOrderCodes();
   ensureDraftCode();
 
